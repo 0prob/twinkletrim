@@ -1,0 +1,2595 @@
+{
+  "version": 3,
+  "updated": "2026-11-24",
+  "notes": "US planning estimates in USD, not live quotes. Retailer search sources checked 2026-11-24; final price, stock, shipping, and Amazon delivery eligibility depend on variant and destination ZIP. Tap a BOM line to compare Amazon, Home Depot, Lowe's, Walmart, Google Shopping, and (for commercial roofline systems) specialist bulk suppliers. For a long C9 roofline, a one-store commercial order can reduce per-foot cost: Commercial Grade Christmas Lights lists 1,000 ft socket wire at $275, 500 LED bulbs from $319, and 500 ridge clips at $199 (~$1.31/ft at 12-in spacing, before plugs, tax, shipping, and waste); Grants Outdoor lists comparable wire at $309 and 500-bulb cases at $399 (~$1.11/ft for wire + bulbs before clips/plugs/shipping). That is ~$0.20/ft less for wire + bulbs at Commercial Grade Christmas Lights, while adding its listed clip price puts the complete component set ~$0.46/ft above the prior $0.85/ft estimate. Compare exact bulb spacing, ratings, and package contents before ordering.",
+  "items": [
+    {
+      "id": "c9_ww_strand",
+      "name": "C9 Faceted LED Bulbs – Warm White (25 ft / 25 bulbs)",
+      "category": "ROOFLINE",
+      "description": "Big, bold, faceted C9 bulbs on 12-inch spacing. The classic 'professional install' roofline look that reads from the street.",
+      "whyBuy": "Best visual impact per dollar for rooflines: large bulbs are visible from 200+ ft, LED draws ~2 W per strand, and end-to-end connection lets you run 40+ strands on one outlet.",
+      "priceUsd": 22.0,
+      "unit": "strand",
+      "coverageFt": 25.0,
+      "watts": 2.5,
+      "lifespanSeasons": 8,
+      "mount": "All-in-one gutter/shingle clips (1 per bulb)",
+      "searchQuery": "C9 LED faceted warm white christmas lights 25 ft outdoor",
+      "render": {
+        "primitive": "STRING",
+        "spacing": 1.0,
+        "bulbSize": 1.0,
+        "glow": 1.0
+      },
+      "colors": [
+        "#FFC46B"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=C9+LED+faceted+warm+white+christmas+lights+25+ft+outdoor",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/C9%20LED%20faceted%20warm%20white%20christmas%20lights%2025%20ft%20outdoor"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=C9+LED+faceted+warm+white+christmas+lights+25+ft+outdoor"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=C9+LED+faceted+warm+white+christmas+lights+25+ft+outdoor"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=C9+LED+faceted+warm+white+christmas+lights+25+ft+outdoor"
+        },
+        {
+          "retailer": "Commercial Grade Christmas Lights",
+          "url": "https://www.commercialgradechristmaslights.com/",
+          "note": "Bulk C7/C9 wire, bulbs, clips and plugs; exact product variants required."
+        },
+        {
+          "retailer": "Grants Outdoor",
+          "url": "https://www.grantsoutdoor.com/wholesale-christmas-light-price-list",
+          "note": "2026 contractor price list; verify stock and freight."
+        }
+      ]
+    },
+    {
+      "id": "c9_multi_strand",
+      "name": "C9 Faceted LED Bulbs – Retro Multicolor (25 ft)",
+      "category": "ROOFLINE",
+      "description": "Red, green, blue, orange and yellow faceted C9s – the nostalgic 1960s roofline.",
+      "whyBuy": "Same price as warm white with maximum 'fun factor'. Multicolor hides uneven spacing and looks great on any siding color.",
+      "priceUsd": 22.0,
+      "unit": "strand",
+      "coverageFt": 25.0,
+      "watts": 2.5,
+      "lifespanSeasons": 8,
+      "mount": "All-in-one gutter/shingle clips",
+      "searchQuery": "C9 LED faceted multicolor christmas lights 25 ft",
+      "render": {
+        "primitive": "STRING",
+        "spacing": 1.0,
+        "bulbSize": 1.0,
+        "glow": 1.0
+      },
+      "colors": [
+        "#FF2A2A",
+        "#22D04A",
+        "#2E6BFF",
+        "#FF9A1F",
+        "#FFE03A"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=C9+LED+faceted+multicolor+christmas+lights+25+ft",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/C9%20LED%20faceted%20multicolor%20christmas%20lights%2025%20ft"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=C9+LED+faceted+multicolor+christmas+lights+25+ft"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=C9+LED+faceted+multicolor+christmas+lights+25+ft"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=C9+LED+faceted+multicolor+christmas+lights+25+ft"
+        },
+        {
+          "retailer": "Commercial Grade Christmas Lights",
+          "url": "https://www.commercialgradechristmaslights.com/",
+          "note": "Bulk C7/C9 wire, bulbs, clips and plugs; exact product variants required."
+        },
+        {
+          "retailer": "Grants Outdoor",
+          "url": "https://www.grantsoutdoor.com/wholesale-christmas-light-price-list",
+          "note": "2026 contractor price list; verify stock and freight."
+        }
+      ]
+    },
+    {
+      "id": "spt_c9_bulk",
+      "name": "Commercial SPT-1 Wire + C9 SMD Bulbs (bulk, per ft)",
+      "category": "ROOFLINE",
+      "description": "Cut-to-length socket wire with screw-in SMD LED bulbs. What pro installers use – custom fits every roof run with no slack loops.",
+      "whyBuy": "Lowest cost per foot on long rooflines (>150 ft), bulbs are replaceable/re-colorable each year, and no visible extra cord.",
+      "priceUsd": 0.85,
+      "unit": "ft",
+      "coverageFt": 1.0,
+      "watts": 0.08,
+      "lifespanSeasons": 12,
+      "mount": "Gutter clips + zip plugs",
+      "searchQuery": "SPT-1 C9 socket wire 12 inch spacing 1000 ft and C9 SMD LED bulbs",
+      "render": {
+        "primitive": "STRING",
+        "spacing": 1.0,
+        "bulbSize": 1.05,
+        "glow": 1.05
+      },
+      "colors": [
+        "#FFC46B"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=SPT-1+C9+socket+wire+12+inch+spacing+1000+ft+and+C9+SMD+LED+bulbs",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/SPT-1%20C9%20socket%20wire%2012%20inch%20spacing%201000%20ft%20and%20C9%20SMD%20LED%20bulbs"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=SPT-1+C9+socket+wire+12+inch+spacing+1000+ft+and+C9+SMD+LED+bulbs"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=SPT-1+C9+socket+wire+12+inch+spacing+1000+ft+and+C9+SMD+LED+bulbs"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=SPT-1+C9+socket+wire+12+inch+spacing+1000+ft+and+C9+SMD+LED+bulbs"
+        },
+        {
+          "retailer": "Commercial Grade Christmas Lights",
+          "url": "https://www.commercialgradechristmaslights.com/",
+          "note": "Bulk C7/C9 wire, bulbs, clips and plugs; exact product variants required."
+        },
+        {
+          "retailer": "Grants Outdoor",
+          "url": "https://www.grantsoutdoor.com/wholesale-christmas-light-price-list",
+          "note": "2026 contractor price list; verify stock and freight."
+        }
+      ]
+    },
+    {
+      "id": "c7_cool_strand",
+      "name": "C7 LED Bulbs – Cool White (25 ft)",
+      "category": "ROOFLINE",
+      "description": "Slightly smaller C7 bulbs in crisp cool white. Elegant on modern and gray/blue homes.",
+      "whyBuy": "Cheaper than C9 and less 'heavy' on small cottages and townhouses.",
+      "priceUsd": 18.0,
+      "unit": "strand",
+      "coverageFt": 25.0,
+      "watts": 2.0,
+      "lifespanSeasons": 8,
+      "mount": "All-in-one clips",
+      "searchQuery": "C7 LED cool white christmas lights 25 ft outdoor",
+      "render": {
+        "primitive": "STRING",
+        "spacing": 0.8,
+        "bulbSize": 0.75,
+        "glow": 0.9
+      },
+      "colors": [
+        "#E6F2FF"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=C7+LED+cool+white+christmas+lights+25+ft+outdoor",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/C7%20LED%20cool%20white%20christmas%20lights%2025%20ft%20outdoor"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=C7+LED+cool+white+christmas+lights+25+ft+outdoor"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=C7+LED+cool+white+christmas+lights+25+ft+outdoor"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=C7+LED+cool+white+christmas+lights+25+ft+outdoor"
+        },
+        {
+          "retailer": "Commercial Grade Christmas Lights",
+          "url": "https://www.commercialgradechristmaslights.com/",
+          "note": "Bulk C7/C9 wire, bulbs, clips and plugs; exact product variants required."
+        },
+        {
+          "retailer": "Grants Outdoor",
+          "url": "https://www.grantsoutdoor.com/wholesale-christmas-light-price-list",
+          "note": "2026 contractor price list; verify stock and freight."
+        }
+      ]
+    },
+    {
+      "id": "c9_redwhite",
+      "name": "C9 Candy-Cane Alternating Red/White (25 ft)",
+      "category": "ROOFLINE",
+      "description": "Alternating red and white C9s – reads as a candy cane outline.",
+      "whyBuy": "Iconic, cheerful and photo-friendly for the same cost as a single-color strand.",
+      "priceUsd": 24.0,
+      "unit": "strand",
+      "coverageFt": 25.0,
+      "watts": 2.5,
+      "lifespanSeasons": 8,
+      "mount": "All-in-one clips",
+      "searchQuery": "C9 LED red and white alternating christmas lights 25 ft",
+      "render": {
+        "primitive": "STRING",
+        "spacing": 1.0,
+        "bulbSize": 1.0,
+        "glow": 1.0
+      },
+      "colors": [
+        "#FF2A2A",
+        "#FFF3E0"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=C9+LED+red+and+white+alternating+christmas+lights+25+ft",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/C9%20LED%20red%20and%20white%20alternating%20christmas%20lights%2025%20ft"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=C9+LED+red+and+white+alternating+christmas+lights+25+ft"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=C9+LED+red+and+white+alternating+christmas+lights+25+ft"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=C9+LED+red+and+white+alternating+christmas+lights+25+ft"
+        },
+        {
+          "retailer": "Commercial Grade Christmas Lights",
+          "url": "https://www.commercialgradechristmaslights.com/",
+          "note": "Bulk C7/C9 wire, bulbs, clips and plugs; exact product variants required."
+        },
+        {
+          "retailer": "Grants Outdoor",
+          "url": "https://www.grantsoutdoor.com/wholesale-christmas-light-price-list",
+          "note": "2026 contractor price list; verify stock and freight."
+        }
+      ]
+    },
+    {
+      "id": "g40_globe",
+      "name": "G40 Globe 'Berry' Lights (25 ft)",
+      "category": "ROOFLINE",
+      "description": "Round frosted globe bulbs – softer and cozier than faceted C9s. Lovely for porches and farmhouse eaves.",
+      "whyBuy": "Doubles as year-round patio lighting, so it pays for itself across seasons.",
+      "priceUsd": 20.0,
+      "unit": "strand",
+      "coverageFt": 25.0,
+      "watts": 3.0,
+      "lifespanSeasons": 8,
+      "mount": "Adhesive or cup hooks",
+      "searchQuery": "G40 globe LED string lights 25 ft outdoor warm white",
+      "render": {
+        "primitive": "GLOBE_STRING",
+        "spacing": 1.0,
+        "bulbSize": 1.1,
+        "glow": 0.9
+      },
+      "colors": [
+        "#FFD08A"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=G40+globe+LED+string+lights+25+ft+outdoor+warm+white",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/G40%20globe%20LED%20string%20lights%2025%20ft%20outdoor%20warm%20white"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=G40+globe+LED+string+lights+25+ft+outdoor+warm+white"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=G40+globe+LED+string+lights+25+ft+outdoor+warm+white"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=G40+globe+LED+string+lights+25+ft+outdoor+warm+white"
+        }
+      ]
+    },
+    {
+      "id": "icicle_ww",
+      "name": "LED Icicle Lights – Warm White (300 ct, ~22 ft)",
+      "category": "ICICLE",
+      "description": "Varying-length vertical drops that hang from the gutter line like glowing icicles.",
+      "whyBuy": "One of the cheapest ways to make a house look 'covered' – 300 bulbs for the price of a pizza.",
+      "priceUsd": 26.0,
+      "unit": "set",
+      "coverageFt": 22.0,
+      "watts": 18.0,
+      "lifespanSeasons": 5,
+      "mount": "Gutter clips every 12 in",
+      "searchQuery": "300 LED icicle lights warm white outdoor connectable",
+      "render": {
+        "primitive": "ICICLE",
+        "spacing": 0.45,
+        "bulbSize": 0.35,
+        "glow": 0.7,
+        "drop": 1.0
+      },
+      "colors": [
+        "#FFD58C"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=300+LED+icicle+lights+warm+white+outdoor+connectable",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/300%20LED%20icicle%20lights%20warm%20white%20outdoor%20connectable"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=300+LED+icicle+lights+warm+white+outdoor+connectable"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=300+LED+icicle+lights+warm+white+outdoor+connectable"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=300+LED+icicle+lights+warm+white+outdoor+connectable"
+        }
+      ]
+    },
+    {
+      "id": "icicle_cool",
+      "name": "LED Icicle Lights – Cool White Twinkle (300 ct)",
+      "category": "ICICLE",
+      "description": "Cool white icicles with a gentle twinkle mode – a frosty, freshly-snowed look.",
+      "whyBuy": "Twinkle mode adds motion for free; looks spectacular on blue, gray and white homes.",
+      "priceUsd": 28.0,
+      "unit": "set",
+      "coverageFt": 22.0,
+      "watts": 18.0,
+      "lifespanSeasons": 5,
+      "mount": "Gutter clips",
+      "searchQuery": "LED icicle lights cool white twinkle 300 count",
+      "render": {
+        "primitive": "ICICLE",
+        "spacing": 0.45,
+        "bulbSize": 0.35,
+        "glow": 0.75,
+        "drop": 1.15,
+        "twinkle": true
+      },
+      "colors": [
+        "#DDEEFF",
+        "#BFDDFF"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=LED+icicle+lights+cool+white+twinkle+300+count",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/LED%20icicle%20lights%20cool%20white%20twinkle%20300%20count"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=LED+icicle+lights+cool+white+twinkle+300+count"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=LED+icicle+lights+cool+white+twinkle+300+count"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=LED+icicle+lights+cool+white+twinkle+300+count"
+        }
+      ]
+    },
+    {
+      "id": "meteor_tubes",
+      "name": "Falling-Snow Meteor Tube Lights (8 tubes, 20 in)",
+      "category": "ICICLE",
+      "description": "Tubes with a falling 'snowdrop' animation. Hang under the eaves or from tree branches.",
+      "whyBuy": "Adds the most motion and 'wow' per dollar – people stop their cars for this one.",
+      "priceUsd": 25.0,
+      "unit": "set",
+      "coverageFt": 12.0,
+      "watts": 10.0,
+      "lifespanSeasons": 4,
+      "mount": "Zip ties / gutter clips",
+      "searchQuery": "meteor shower falling snow tube lights outdoor 8 tubes",
+      "render": {
+        "primitive": "METEOR",
+        "spacing": 1.5,
+        "bulbSize": 0.4,
+        "glow": 1.0,
+        "drop": 1.6
+      },
+      "colors": [
+        "#E8F4FF"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=meteor+shower+falling+snow+tube+lights+outdoor+8+tubes",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/meteor%20shower%20falling%20snow%20tube%20lights%20outdoor%208%20tubes"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=meteor+shower+falling+snow+tube+lights+outdoor+8+tubes"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=meteor+shower+falling+snow+tube+lights+outdoor+8+tubes"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=meteor+shower+falling+snow+tube+lights+outdoor+8+tubes"
+        }
+      ]
+    },
+    {
+      "id": "net_ww",
+      "name": "LED Net Lights – Warm White (4 × 6 ft, 150 ct)",
+      "category": "SHRUB",
+      "description": "Pre-gridded lights you throw over bushes in 10 seconds for a perfectly even glow.",
+      "whyBuy": "Fastest install in the catalog and the cleanest result on shrubs and hedges.",
+      "priceUsd": 15.0,
+      "unit": "net",
+      "coverageFt": 6.0,
+      "watts": 8.0,
+      "lifespanSeasons": 5,
+      "mount": "Drape; stake corners",
+      "searchQuery": "LED net lights 4x6 warm white outdoor bushes",
+      "render": {
+        "primitive": "NET",
+        "spacing": 0.35,
+        "bulbSize": 0.3,
+        "glow": 0.6
+      },
+      "colors": [
+        "#FFCF7A"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=LED+net+lights+4x6+warm+white+outdoor+bushes",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/LED%20net%20lights%204x6%20warm%20white%20outdoor%20bushes"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=LED+net+lights+4x6+warm+white+outdoor+bushes"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=LED+net+lights+4x6+warm+white+outdoor+bushes"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=LED+net+lights+4x6+warm+white+outdoor+bushes"
+        }
+      ]
+    },
+    {
+      "id": "net_multi",
+      "name": "LED Net Lights – Multicolor (4 × 6 ft)",
+      "category": "SHRUB",
+      "description": "Multicolor version for a playful, candy-store garden.",
+      "whyBuy": "Pairs with multicolor roofline for a cohesive retro display at minimal cost.",
+      "priceUsd": 15.0,
+      "unit": "net",
+      "coverageFt": 6.0,
+      "watts": 8.0,
+      "lifespanSeasons": 5,
+      "mount": "Drape",
+      "searchQuery": "LED net lights 4x6 multicolor outdoor",
+      "render": {
+        "primitive": "NET",
+        "spacing": 0.35,
+        "bulbSize": 0.3,
+        "glow": 0.6
+      },
+      "colors": [
+        "#FF2A2A",
+        "#22D04A",
+        "#2E6BFF",
+        "#FFB01F"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=LED+net+lights+4x6+multicolor+outdoor",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/LED%20net%20lights%204x6%20multicolor%20outdoor"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=LED+net+lights+4x6+multicolor+outdoor"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=LED+net+lights+4x6+multicolor+outdoor"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=LED+net+lights+4x6+multicolor+outdoor"
+        }
+      ]
+    },
+    {
+      "id": "net_blue",
+      "name": "LED Net Lights – Blue/Cool White (4 × 6 ft)",
+      "category": "SHRUB",
+      "description": "Icy blue nets – the backbone of a winter-wonderland yard.",
+      "whyBuy": "Blue reads as 'snow at night' and contrasts beautifully with warm-white windows.",
+      "priceUsd": 16.0,
+      "unit": "net",
+      "coverageFt": 6.0,
+      "watts": 8.0,
+      "lifespanSeasons": 5,
+      "mount": "Drape",
+      "searchQuery": "LED net lights blue and cool white 4x6 outdoor",
+      "render": {
+        "primitive": "NET",
+        "spacing": 0.35,
+        "bulbSize": 0.3,
+        "glow": 0.65
+      },
+      "colors": [
+        "#3D7BFF",
+        "#DDEEFF"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=LED+net+lights+blue+and+cool+white+4x6+outdoor",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/LED%20net%20lights%20blue%20and%20cool%20white%204x6%20outdoor"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=LED+net+lights+blue+and+cool+white+4x6+outdoor"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=LED+net+lights+blue+and+cool+white+4x6+outdoor"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=LED+net+lights+blue+and+cool+white+4x6+outdoor"
+        }
+      ]
+    },
+    {
+      "id": "fairy_copper",
+      "name": "Copper-Wire Fairy Lights (66 ft, 200 LED)",
+      "category": "ACCENT",
+      "description": "Nearly invisible wire with tiny warm points of light – magical on porch beams, railings and garland.",
+      "whyBuy": "Ultra-cheap per foot, flexible enough to wrap anything, and gives an expensive 'boutique' sparkle.",
+      "priceUsd": 12.0,
+      "unit": "strand",
+      "coverageFt": 66.0,
+      "watts": 3.0,
+      "lifespanSeasons": 3,
+      "mount": "Wrap / clear adhesive clips",
+      "searchQuery": "outdoor copper wire fairy lights 66 ft 200 LED warm white plug in",
+      "render": {
+        "primitive": "FAIRY",
+        "spacing": 0.18,
+        "bulbSize": 0.2,
+        "glow": 0.5
+      },
+      "colors": [
+        "#FFC970"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=outdoor+copper+wire+fairy+lights+66+ft+200+LED+warm+white+plug+in",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/outdoor%20copper%20wire%20fairy%20lights%2066%20ft%20200%20LED%20warm%20white%20plug%20in"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=outdoor+copper+wire+fairy+lights+66+ft+200+LED+warm+white+plug+in"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=outdoor+copper+wire+fairy+lights+66+ft+200+LED+warm+white+plug+in"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=outdoor+copper+wire+fairy+lights+66+ft+200+LED+warm+white+plug+in"
+        }
+      ]
+    },
+    {
+      "id": "mini_5mm_ww",
+      "name": "5mm Wide-Angle Mini Lights – Warm White (70 ct, 23 ft)",
+      "category": "ACCENT",
+      "description": "Commercial-grade minis with very wide viewing angle. Use to outline windows, doors and columns.",
+      "whyBuy": "Much brighter than cheap minis, sealed bulbs survive weather; ~$0.65/ft for crisp outlines.",
+      "priceUsd": 15.0,
+      "unit": "strand",
+      "coverageFt": 23.0,
+      "watts": 5.0,
+      "lifespanSeasons": 6,
+      "mount": "Adhesive light clips",
+      "searchQuery": "5mm wide angle LED mini lights warm white 70 count",
+      "render": {
+        "primitive": "OUTLINE",
+        "spacing": 0.33,
+        "bulbSize": 0.35,
+        "glow": 0.6
+      },
+      "colors": [
+        "#FFCF7A"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=5mm+wide+angle+LED+mini+lights+warm+white+70+count",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/5mm%20wide%20angle%20LED%20mini%20lights%20warm%20white%2070%20count"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=5mm+wide+angle+LED+mini+lights+warm+white+70+count"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=5mm+wide+angle+LED+mini+lights+warm+white+70+count"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=5mm+wide+angle+LED+mini+lights+warm+white+70+count"
+        }
+      ]
+    },
+    {
+      "id": "mini_5mm_multi",
+      "name": "5mm Wide-Angle Mini Lights – Multicolor (70 ct)",
+      "category": "ACCENT",
+      "description": "Multicolor minis for window and door outlines.",
+      "whyBuy": "Cheerful outlines that coordinate with retro C9s.",
+      "priceUsd": 15.0,
+      "unit": "strand",
+      "coverageFt": 23.0,
+      "watts": 5.0,
+      "lifespanSeasons": 6,
+      "mount": "Adhesive light clips",
+      "searchQuery": "5mm wide angle LED mini lights multicolor 70 count",
+      "render": {
+        "primitive": "OUTLINE",
+        "spacing": 0.33,
+        "bulbSize": 0.35,
+        "glow": 0.6
+      },
+      "colors": [
+        "#FF2A2A",
+        "#22D04A",
+        "#2E6BFF",
+        "#FFB01F"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=5mm+wide+angle+LED+mini+lights+multicolor+70+count",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/5mm%20wide%20angle%20LED%20mini%20lights%20multicolor%2070%20count"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=5mm+wide+angle+LED+mini+lights+multicolor+70+count"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=5mm+wide+angle+LED+mini+lights+multicolor+70+count"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=5mm+wide+angle+LED+mini+lights+multicolor+70+count"
+        }
+      ]
+    },
+    {
+      "id": "curtain_lights",
+      "name": "Window Curtain Lights (300 LED, 10 × 10 ft)",
+      "category": "WINDOW",
+      "description": "Vertical strands hung inside the window glass – the whole window becomes a shimmering waterfall.",
+      "whyBuy": "Mounted inside = no weatherproofing needed, visible from the street, and uses a cheap indoor set.",
+      "priceUsd": 14.0,
+      "unit": "set",
+      "coverageFt": 1.0,
+      "watts": 6.0,
+      "lifespanSeasons": 4,
+      "mount": "Suction cups / tension rod inside window",
+      "searchQuery": "300 LED curtain lights window 8 modes warm white",
+      "render": {
+        "primitive": "CURTAIN",
+        "spacing": 0.25,
+        "bulbSize": 0.25,
+        "glow": 0.6
+      },
+      "colors": [
+        "#FFD58C"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=300+LED+curtain+lights+window+8+modes+warm+white",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/300%20LED%20curtain%20lights%20window%208%20modes%20warm%20white"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=300+LED+curtain+lights+window+8+modes+warm+white"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=300+LED+curtain+lights+window+8+modes+warm+white"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=300+LED+curtain+lights+window+8+modes+warm+white"
+        }
+      ]
+    },
+    {
+      "id": "window_candle",
+      "name": "Battery LED Window Candles w/ Timer (each)",
+      "category": "WINDOW",
+      "description": "Single flickering candle centered in each window – colonial tradition, glows on a 6-hour auto timer.",
+      "whyBuy": "Under $5 each, zero cords, and instantly makes a two-story façade look curated.",
+      "priceUsd": 4.5,
+      "unit": "each",
+      "coverageFt": 0.0,
+      "watts": 0.0,
+      "lifespanSeasons": 5,
+      "mount": "Window sill",
+      "searchQuery": "LED window candles battery timer flickering",
+      "render": {
+        "primitive": "CANDLE",
+        "bulbSize": 1.0,
+        "glow": 1.0
+      },
+      "colors": [
+        "#FFB347"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=LED+window+candles+battery+timer+flickering",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/LED%20window%20candles%20battery%20timer%20flickering"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=LED+window+candles+battery+timer+flickering"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=LED+window+candles+battery+timer+flickering"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=LED+window+candles+battery+timer+flickering"
+        }
+      ]
+    },
+    {
+      "id": "wreath_lit_24",
+      "name": "Pre-Lit Faux Pine Wreath 24 in (battery, timer)",
+      "category": "WREATH",
+      "description": "Full PVC pine wreath with warm LEDs. Hang on windows, gables or the front door.",
+      "whyBuy": "Big shape that reads day AND night; battery timer means no cords on windows.",
+      "priceUsd": 32.0,
+      "unit": "each",
+      "coverageFt": 0.0,
+      "watts": 0.0,
+      "lifespanSeasons": 6,
+      "mount": "Over-door hanger / suction wreath hook / ribbon from top sash",
+      "searchQuery": "24 inch pre-lit artificial wreath battery operated timer",
+      "render": {
+        "primitive": "WREATH",
+        "bulbSize": 1.0,
+        "glow": 0.8
+      },
+      "colors": [
+        "#1E5631",
+        "#FFC46B"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=24+inch+pre-lit+artificial+wreath+battery+operated+timer",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/24%20inch%20pre-lit%20artificial%20wreath%20battery%20operated%20timer"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=24+inch+pre-lit+artificial+wreath+battery+operated+timer"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=24+inch+pre-lit+artificial+wreath+battery+operated+timer"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=24+inch+pre-lit+artificial+wreath+battery+operated+timer"
+        }
+      ]
+    },
+    {
+      "id": "wreath_lit_36",
+      "name": "Oversized Pre-Lit Wreath 36 in",
+      "category": "WREATH",
+      "description": "Statement wreath for a gable peak or garage centerline.",
+      "whyBuy": "A single big focal point gives more 'wow' than ten small items, especially on modern homes.",
+      "priceUsd": 55.0,
+      "unit": "each",
+      "coverageFt": 0.0,
+      "watts": 4.0,
+      "lifespanSeasons": 6,
+      "mount": "Brick clip / siding hook (no-hole)",
+      "searchQuery": "36 inch pre-lit outdoor christmas wreath",
+      "render": {
+        "primitive": "WREATH",
+        "bulbSize": 1.5,
+        "glow": 0.9
+      },
+      "colors": [
+        "#1E5631",
+        "#FFC46B"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=36+inch+pre-lit+outdoor+christmas+wreath",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/36%20inch%20pre-lit%20outdoor%20christmas%20wreath"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=36+inch+pre-lit+outdoor+christmas+wreath"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=36+inch+pre-lit+outdoor+christmas+wreath"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=36+inch+pre-lit+outdoor+christmas+wreath"
+        }
+      ]
+    },
+    {
+      "id": "garland_lit_9",
+      "name": "Pre-Lit Garland 9 ft (pine/cone/berry)",
+      "category": "GARLAND",
+      "description": "Thick garland with warm LEDs to frame the front door or swag along a porch beam.",
+      "whyBuy": "The single best way to make an entry look 'designer' – ~$2/ft and reusable for years.",
+      "priceUsd": 22.0,
+      "unit": "each",
+      "coverageFt": 9.0,
+      "watts": 0.0,
+      "lifespanSeasons": 6,
+      "mount": "Adhesive hooks around door frame",
+      "searchQuery": "9 ft pre-lit christmas garland battery operated outdoor",
+      "render": {
+        "primitive": "GARLAND",
+        "bulbSize": 0.4,
+        "glow": 0.6
+      },
+      "colors": [
+        "#1F5A35",
+        "#FFC46B"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=9+ft+pre-lit+christmas+garland+battery+operated+outdoor",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/9%20ft%20pre-lit%20christmas%20garland%20battery%20operated%20outdoor"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=9+ft+pre-lit+christmas+garland+battery+operated+outdoor"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=9+ft+pre-lit+christmas+garland+battery+operated+outdoor"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=9+ft+pre-lit+christmas+garland+battery+operated+outdoor"
+        }
+      ]
+    },
+    {
+      "id": "garland_swag",
+      "name": "Garland Swags w/ Bows for Fascia/Railing (9 ft)",
+      "category": "GARLAND",
+      "description": "Scalloped garland draped between hooks along porch rails or under the eaves, with a bow at each peak.",
+      "whyBuy": "Gives Victorian-level elegance on a budget; pair with fairy lights for a glow.",
+      "priceUsd": 18.0,
+      "unit": "each",
+      "coverageFt": 9.0,
+      "watts": 0.0,
+      "lifespanSeasons": 5,
+      "mount": "Cup hooks every 3 ft",
+      "searchQuery": "christmas garland 9 ft outdoor swag",
+      "render": {
+        "primitive": "SWAG",
+        "bulbSize": 0.4,
+        "glow": 0.5
+      },
+      "colors": [
+        "#1F5A35",
+        "#C8102E"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=christmas+garland+9+ft+outdoor+swag",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/christmas%20garland%209%20ft%20outdoor%20swag"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=christmas+garland+9+ft+outdoor+swag"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=christmas+garland+9+ft+outdoor+swag"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=christmas+garland+9+ft+outdoor+swag"
+        }
+      ]
+    },
+    {
+      "id": "bow_velvet_red",
+      "name": "Weatherproof Velvet Bow 12 in – Red (each)",
+      "category": "BOW",
+      "description": "Big outdoor-safe velvet bow. Add to every wreath, garland swag point or lamp post.",
+      "whyBuy": "$3–5 each and multiplies the 'finished' look of every other item.",
+      "priceUsd": 4.0,
+      "unit": "each",
+      "coverageFt": 0.0,
+      "watts": 0.0,
+      "lifespanSeasons": 4,
+      "mount": "Wired back",
+      "searchQuery": "12 inch outdoor red velvet christmas bow weatherproof",
+      "render": {
+        "primitive": "BOW",
+        "bulbSize": 1.0
+      },
+      "colors": [
+        "#C8102E"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=12+inch+outdoor+red+velvet+christmas+bow+weatherproof",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/12%20inch%20outdoor%20red%20velvet%20christmas%20bow%20weatherproof"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=12+inch+outdoor+red+velvet+christmas+bow+weatherproof"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=12+inch+outdoor+red+velvet+christmas+bow+weatherproof"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=12+inch+outdoor+red+velvet+christmas+bow+weatherproof"
+        }
+      ]
+    },
+    {
+      "id": "bow_plaid",
+      "name": "Buffalo-Plaid Bow 12 in (each)",
+      "category": "BOW",
+      "description": "Red/black plaid bow – instant rustic farmhouse vibe.",
+      "whyBuy": "Signature farmhouse accent at under $5.",
+      "priceUsd": 4.5,
+      "unit": "each",
+      "coverageFt": 0.0,
+      "watts": 0.0,
+      "lifespanSeasons": 4,
+      "mount": "Wired back",
+      "searchQuery": "buffalo plaid christmas bow outdoor 12 inch",
+      "render": {
+        "primitive": "BOW",
+        "bulbSize": 1.0,
+        "pattern": "PLAID"
+      },
+      "colors": [
+        "#B3121B",
+        "#1A1A1A"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=buffalo+plaid+christmas+bow+outdoor+12+inch",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/buffalo%20plaid%20christmas%20bow%20outdoor%2012%20inch"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=buffalo+plaid+christmas+bow+outdoor+12+inch"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=buffalo+plaid+christmas+bow+outdoor+12+inch"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=buffalo+plaid+christmas+bow+outdoor+12+inch"
+        }
+      ]
+    },
+    {
+      "id": "bow_gold",
+      "name": "Gold Metallic Bow 12 in (each)",
+      "category": "BOW",
+      "description": "Gold lamé bow for elegant/Victorian looks.",
+      "whyBuy": "Catches light at night for extra sparkle.",
+      "priceUsd": 4.0,
+      "unit": "each",
+      "coverageFt": 0.0,
+      "watts": 0.0,
+      "lifespanSeasons": 4,
+      "mount": "Wired back",
+      "searchQuery": "gold christmas bow outdoor 12 inch",
+      "render": {
+        "primitive": "BOW",
+        "bulbSize": 1.0
+      },
+      "colors": [
+        "#D4AF37"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=gold+christmas+bow+outdoor+12+inch",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/gold%20christmas%20bow%20outdoor%2012%20inch"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=gold+christmas+bow+outdoor+12+inch"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=gold+christmas+bow+outdoor+12+inch"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=gold+christmas+bow+outdoor+12+inch"
+        }
+      ]
+    },
+    {
+      "id": "star_peak",
+      "name": "Lighted Metal-Frame Star 24 in",
+      "category": "MOTIF",
+      "description": "LED outline star mounted at the highest gable peak.",
+      "whyBuy": "Crowns the house and draws the eye up – a high-impact focal point for ~$30.",
+      "priceUsd": 30.0,
+      "unit": "each",
+      "coverageFt": 0.0,
+      "watts": 6.0,
+      "lifespanSeasons": 6,
+      "mount": "Zip-tie to gable vent / J-hook",
+      "searchQuery": "24 inch lighted outdoor christmas star hanging LED",
+      "render": {
+        "primitive": "STAR",
+        "bulbSize": 1.0,
+        "glow": 1.1
+      },
+      "colors": [
+        "#FFE7A3"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=24+inch+lighted+outdoor+christmas+star+hanging+LED",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/24%20inch%20lighted%20outdoor%20christmas%20star%20hanging%20LED"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=24+inch+lighted+outdoor+christmas+star+hanging+LED"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=24+inch+lighted+outdoor+christmas+star+hanging+LED"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=24+inch+lighted+outdoor+christmas+star+hanging+LED"
+        }
+      ]
+    },
+    {
+      "id": "moravian_star",
+      "name": "Moravian (Advent) Star Lantern 24 in",
+      "category": "MOTIF",
+      "description": "26-point paper/plastic star lantern hung in the porch or gable – old-world and glowing.",
+      "whyBuy": "Unique silhouette nobody else on the block has.",
+      "priceUsd": 28.0,
+      "unit": "each",
+      "coverageFt": 0.0,
+      "watts": 3.0,
+      "lifespanSeasons": 5,
+      "mount": "Porch ceiling hook",
+      "searchQuery": "moravian star outdoor lighted 24 inch",
+      "render": {
+        "primitive": "STAR",
+        "bulbSize": 0.8,
+        "glow": 1.0,
+        "points": 8
+      },
+      "colors": [
+        "#FFF0C8"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=moravian+star+outdoor+lighted+24+inch",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/moravian%20star%20outdoor%20lighted%2024%20inch"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=moravian+star+outdoor+lighted+24+inch"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=moravian+star+outdoor+lighted+24+inch"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=moravian+star+outdoor+lighted+24+inch"
+        }
+      ]
+    },
+    {
+      "id": "snowflake_motif",
+      "name": "LED Snowflake Motif 24 in (each)",
+      "category": "MOTIF",
+      "description": "Cool-white snowflakes hung on walls, gables or between windows.",
+      "whyBuy": "Fills empty wall space beautifully; often sold in 3-packs for ~$45.",
+      "priceUsd": 16.0,
+      "unit": "each",
+      "coverageFt": 0.0,
+      "watts": 3.0,
+      "lifespanSeasons": 6,
+      "mount": "Siding hooks",
+      "searchQuery": "24 inch LED snowflake outdoor hanging cool white",
+      "render": {
+        "primitive": "SNOWFLAKE",
+        "bulbSize": 1.0,
+        "glow": 1.0
+      },
+      "colors": [
+        "#DDEEFF"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=24+inch+LED+snowflake+outdoor+hanging+cool+white",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/24%20inch%20LED%20snowflake%20outdoor%20hanging%20cool%20white"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=24+inch+LED+snowflake+outdoor+hanging+cool+white"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=24+inch+LED+snowflake+outdoor+hanging+cool+white"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=24+inch+LED+snowflake+outdoor+hanging+cool+white"
+        }
+      ]
+    },
+    {
+      "id": "column_wrap",
+      "name": "Spiral Column Wrap – Garland + Minis (per column)",
+      "category": "ACCENT",
+      "description": "Garland and mini lights spiraled up porch columns or a lamp post – barber-pole elegance.",
+      "whyBuy": "Columns are the most-seen vertical surface; wrapping them frames the entry.",
+      "priceUsd": 18.0,
+      "unit": "column",
+      "coverageFt": 0.0,
+      "watts": 4.0,
+      "lifespanSeasons": 5,
+      "mount": "Clear zip ties",
+      "searchQuery": "porch column christmas garland wrap lights",
+      "render": {
+        "primitive": "COLUMN_WRAP",
+        "bulbSize": 0.4,
+        "glow": 0.6
+      },
+      "colors": [
+        "#1F5A35",
+        "#FFC970"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=porch+column+christmas+garland+wrap+lights",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/porch%20column%20christmas%20garland%20wrap%20lights"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=porch+column+christmas+garland+wrap+lights"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=porch+column+christmas+garland+wrap+lights"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=porch+column+christmas+garland+wrap+lights"
+        }
+      ]
+    },
+    {
+      "id": "column_candystripe",
+      "name": "Candy-Stripe Column Wrap (red ribbon + white minis)",
+      "category": "ACCENT",
+      "description": "Red ribbon spiraled with white lights – columns become giant candy canes.",
+      "whyBuy": "Cheap ribbon + one mini strand = very high whimsy-per-dollar.",
+      "priceUsd": 12.0,
+      "unit": "column",
+      "coverageFt": 0.0,
+      "watts": 3.0,
+      "lifespanSeasons": 3,
+      "mount": "Zip ties",
+      "searchQuery": "outdoor red ribbon 6 inch wired and white LED mini lights",
+      "render": {
+        "primitive": "COLUMN_WRAP",
+        "bulbSize": 0.4,
+        "glow": 0.6,
+        "pattern": "CANDY"
+      },
+      "colors": [
+        "#D10F24",
+        "#FFF3E0"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=outdoor+red+ribbon+6+inch+wired+and+white+LED+mini+lights",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/outdoor%20red%20ribbon%206%20inch%20wired%20and%20white%20LED%20mini%20lights"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=outdoor+red+ribbon+6+inch+wired+and+white+LED+mini+lights"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=outdoor+red+ribbon+6+inch+wired+and+white+LED+mini+lights"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=outdoor+red+ribbon+6+inch+wired+and+white+LED+mini+lights"
+        }
+      ]
+    },
+    {
+      "id": "door_ribbon",
+      "name": "Gift-Wrap Door (ribbon cross + giant bow)",
+      "category": "DOOR",
+      "description": "Wide red ribbon wrapped vertically and horizontally across the front door with an oversized bow – the door becomes a present.",
+      "whyBuy": "Under $12 for the most photographed spot on the house.",
+      "priceUsd": 11.0,
+      "unit": "each",
+      "coverageFt": 0.0,
+      "watts": 0.0,
+      "lifespanSeasons": 2,
+      "mount": "Tape on door back / hook",
+      "searchQuery": "6 inch wide wired outdoor red ribbon 10 yards",
+      "render": {
+        "primitive": "DOOR_RIBBON",
+        "bulbSize": 1.0
+      },
+      "colors": [
+        "#C8102E",
+        "#D4AF37"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=6+inch+wide+wired+outdoor+red+ribbon+10+yards",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/6%20inch%20wide%20wired%20outdoor%20red%20ribbon%2010%20yards"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=6+inch+wide+wired+outdoor+red+ribbon+10+yards"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=6+inch+wide+wired+outdoor+red+ribbon+10+yards"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=6+inch+wide+wired+outdoor+red+ribbon+10+yards"
+        }
+      ]
+    },
+    {
+      "id": "rgb_permanent",
+      "name": "Smart RGBIC Eave Lights (app-controlled, 50 ft)",
+      "category": "SMART",
+      "description": "Addressable RGB pucks/bulbs along the eaves – animate chases, color waves, sync to music; reuse for every holiday.",
+      "whyBuy": "Higher up-front cost, but one install covers Christmas, Halloween, July 4th and game days for 10+ years.",
+      "priceUsd": 110.0,
+      "unit": "kit",
+      "coverageFt": 50.0,
+      "watts": 30.0,
+      "lifespanSeasons": 12,
+      "mount": "Adhesive/screw track under soffit",
+      "searchQuery": "smart RGBIC permanent outdoor eave lights 50 ft app control",
+      "render": {
+        "primitive": "RGB_CHASE",
+        "spacing": 0.8,
+        "bulbSize": 0.8,
+        "glow": 1.1
+      },
+      "colors": [
+        "#FF0040",
+        "#00FF7F",
+        "#0080FF",
+        "#FFD000",
+        "#FF00D0"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=smart+RGBIC+permanent+outdoor+eave+lights+50+ft+app+control",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/smart%20RGBIC%20permanent%20outdoor%20eave%20lights%2050%20ft%20app%20control"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=smart+RGBIC+permanent+outdoor+eave+lights+50+ft+app+control"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=smart+RGBIC+permanent+outdoor+eave+lights+50+ft+app+control"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=smart+RGBIC+permanent+outdoor+eave+lights+50+ft+app+control"
+        }
+      ]
+    },
+    {
+      "id": "ornament_cluster",
+      "name": "Shatterproof Jumbo Ornaments (set of 6, 6 in)",
+      "category": "ACCENT",
+      "description": "Oversized ornaments hung at staggered heights from the porch ceiling or eaves.",
+      "whyBuy": "Big, reflective and unbreakable; creates a 'giant tree' illusion on porches.",
+      "priceUsd": 24.0,
+      "unit": "set",
+      "coverageFt": 0.0,
+      "watts": 0.0,
+      "lifespanSeasons": 8,
+      "mount": "Fishing line from cup hooks",
+      "searchQuery": "6 inch shatterproof outdoor christmas ornaments jumbo set",
+      "render": {
+        "primitive": "ORNAMENTS",
+        "bulbSize": 1.0
+      },
+      "colors": [
+        "#C8102E",
+        "#D4AF37",
+        "#1E7A46",
+        "#C0C0C0"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=6+inch+shatterproof+outdoor+christmas+ornaments+jumbo+set",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/6%20inch%20shatterproof%20outdoor%20christmas%20ornaments%20jumbo%20set"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=6+inch+shatterproof+outdoor+christmas+ornaments+jumbo+set"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=6+inch+shatterproof+outdoor+christmas+ornaments+jumbo+set"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=6+inch+shatterproof+outdoor+christmas+ornaments+jumbo+set"
+        }
+      ]
+    },
+    {
+      "id": "light_spheres",
+      "name": "DIY Hanging Light Spheres (chicken wire + minis)",
+      "category": "ACCENT",
+      "description": "Glowing orbs hung from porch beams or tree branches – a southern tradition.",
+      "whyBuy": "About $8 each in materials and looks like a $60 designer orb.",
+      "priceUsd": 8.0,
+      "unit": "each",
+      "coverageFt": 0.0,
+      "watts": 3.0,
+      "lifespanSeasons": 4,
+      "mount": "Hook / branch",
+      "searchQuery": "christmas light ball sphere outdoor hanging",
+      "render": {
+        "primitive": "SPHERE",
+        "bulbSize": 1.0,
+        "glow": 0.9
+      },
+      "colors": [
+        "#FFD58C"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=christmas+light+ball+sphere+outdoor+hanging",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/christmas%20light%20ball%20sphere%20outdoor%20hanging"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=christmas+light+ball+sphere+outdoor+hanging"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=christmas+light+ball+sphere+outdoor+hanging"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=christmas+light+ball+sphere+outdoor+hanging"
+        }
+      ]
+    },
+    {
+      "id": "rope_railing",
+      "name": "LED Rope Light (18 ft) for Railings/Steps",
+      "category": "ACCENT",
+      "description": "Continuous glowing tube along porch railings, steps or parapet edges.",
+      "whyBuy": "Smooth continuous line – ideal for flat-roof parapets and stucco homes where clips are hard.",
+      "priceUsd": 20.0,
+      "unit": "each",
+      "coverageFt": 18.0,
+      "watts": 12.0,
+      "lifespanSeasons": 6,
+      "mount": "Rope-light clips",
+      "searchQuery": "18 ft LED rope light outdoor warm white",
+      "render": {
+        "primitive": "ROPE",
+        "bulbSize": 0.6,
+        "glow": 0.8
+      },
+      "colors": [
+        "#FFC46B"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=18+ft+LED+rope+light+outdoor+warm+white",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/18%20ft%20LED%20rope%20light%20outdoor%20warm%20white"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=18+ft+LED+rope+light+outdoor+warm+white"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=18+ft+LED+rope+light+outdoor+warm+white"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=18+ft+LED+rope+light+outdoor+warm+white"
+        }
+      ]
+    },
+    {
+      "id": "window_silhouette",
+      "name": "Backlit Window Silhouette Clings (set)",
+      "category": "WINDOW",
+      "description": "Static-cling silhouettes (reindeer, tree, snowman) on the glass, backlit by room light.",
+      "whyBuy": "Under $10, kid-friendly, zero electricity.",
+      "priceUsd": 9.0,
+      "unit": "set",
+      "coverageFt": 0.0,
+      "watts": 0.0,
+      "lifespanSeasons": 3,
+      "mount": "Static cling",
+      "searchQuery": "christmas window silhouette clings large",
+      "render": {
+        "primitive": "SILHOUETTE",
+        "bulbSize": 1.0
+      },
+      "colors": [
+        "#101010"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=christmas+window+silhouette+clings+large",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/christmas%20window%20silhouette%20clings%20large"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=christmas+window+silhouette+clings+large"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=christmas+window+silhouette+clings+large"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=christmas+window+silhouette+clings+large"
+        }
+      ]
+    },
+    {
+      "id": "clips_allinone",
+      "name": "All-in-One Gutter & Shingle Clips (100 pk)",
+      "category": "ACCESSORY",
+      "description": "Universal clips that grip gutters or slide under shingles – no nails, no damage.",
+      "whyBuy": "Required for clean, straight rooflines; dramatically faster install.",
+      "priceUsd": 13.0,
+      "unit": "pack",
+      "coverageFt": 100.0,
+      "watts": 0.0,
+      "lifespanSeasons": 8,
+      "mount": "-",
+      "searchQuery": "all in one christmas light clips gutter shingle 100 pack",
+      "render": {
+        "primitive": "NONE"
+      },
+      "colors": [],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=all+in+one+christmas+light+clips+gutter+shingle+100+pack",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/all%20in%20one%20christmas%20light%20clips%20gutter%20shingle%20100%20pack"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=all+in+one+christmas+light+clips+gutter+shingle+100+pack"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=all+in+one+christmas+light+clips+gutter+shingle+100+pack"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=all+in+one+christmas+light+clips+gutter+shingle+100+pack"
+        },
+        {
+          "retailer": "Commercial Grade Christmas Lights",
+          "url": "https://www.commercialgradechristmaslights.com/",
+          "note": "Bulk C7/C9 wire, bulbs, clips and plugs; exact product variants required."
+        },
+        {
+          "retailer": "Grants Outdoor",
+          "url": "https://www.grantsoutdoor.com/wholesale-christmas-light-price-list",
+          "note": "2026 contractor price list; verify stock and freight."
+        }
+      ]
+    },
+    {
+      "id": "smart_plug_outdoor",
+      "name": "Outdoor Smart Plug w/ Timer (2 outlets)",
+      "category": "ACCESSORY",
+      "description": "Weatherproof plug with sunset-to-midnight schedule and phone control.",
+      "whyBuy": "Saves electricity, no nightly trips outside, and turns every display 'on' together.",
+      "priceUsd": 18.0,
+      "unit": "each",
+      "coverageFt": 0.0,
+      "watts": 0.0,
+      "lifespanSeasons": 8,
+      "mount": "GFCI outlet",
+      "searchQuery": "outdoor smart plug weatherproof 2 outlet timer",
+      "render": {
+        "primitive": "NONE"
+      },
+      "colors": [],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=outdoor+smart+plug+weatherproof+2+outlet+timer",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/outdoor%20smart%20plug%20weatherproof%202%20outlet%20timer"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=outdoor+smart+plug+weatherproof+2+outlet+timer"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=outdoor+smart+plug+weatherproof+2+outlet+timer"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=outdoor+smart+plug+weatherproof+2+outlet+timer"
+        }
+      ]
+    },
+    {
+      "id": "ext_cord",
+      "name": "Outdoor Extension Cord 50 ft (16/3, green)",
+      "category": "ACCESSORY",
+      "description": "Green outdoor-rated cord that disappears against lawn and shrubs.",
+      "whyBuy": "Correct gauge prevents tripped breakers and fire risk.",
+      "priceUsd": 16.0,
+      "unit": "each",
+      "coverageFt": 0.0,
+      "watts": 0.0,
+      "lifespanSeasons": 10,
+      "mount": "-",
+      "searchQuery": "50 ft outdoor extension cord green 16/3 christmas",
+      "render": {
+        "primitive": "NONE"
+      },
+      "colors": [],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=50+ft+outdoor+extension+cord+green+16%2F3+christmas",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/50%20ft%20outdoor%20extension%20cord%20green%2016%2F3%20christmas"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=50+ft+outdoor+extension+cord+green+16%2F3+christmas"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=50+ft+outdoor+extension+cord+green+16%2F3+christmas"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=50+ft+outdoor+extension+cord+green+16%2F3+christmas"
+        }
+      ]
+    }
+  ],
+  "looks": [
+    {
+      "id": "classic_warm",
+      "name": "Classic Warm Glow",
+      "tagline": "Timeless, cozy, neighborhood-favorite",
+      "description": "Warm-white C9 roofline, wreaths with red bows on every front window, a pre-lit garland framing the door and a flickering candle in each window.",
+      "palette": [
+        "#FFC46B",
+        "#1E5631",
+        "#C8102E"
+      ],
+      "budgetTier": 2,
+      "architectures": [
+        "COLONIAL",
+        "CAPE_COD",
+        "FARMHOUSE",
+        "CRAFTSMAN",
+        "TUDOR",
+        "RANCH",
+        "COTTAGE",
+        "BUNGALOW",
+        "SPLIT_LEVEL",
+        "TOWNHOUSE",
+        "APARTMENT",
+        "COMMERCIAL",
+        "CIVIC"
+      ],
+      "houseColors": [
+        "WHITE",
+        "LIGHT",
+        "BEIGE",
+        "RED",
+        "BLUE",
+        "GRAY",
+        "GREEN",
+        "YELLOW"
+      ],
+      "layers": [
+        {
+          "itemId": "c9_ww_strand",
+          "surface": "ROOFLINE"
+        },
+        {
+          "itemId": "wreath_lit_24",
+          "surface": "WINDOWS",
+          "density": 1.0
+        },
+        {
+          "itemId": "bow_velvet_red",
+          "surface": "WINDOWS"
+        },
+        {
+          "itemId": "window_candle",
+          "surface": "WINDOWS"
+        },
+        {
+          "itemId": "garland_lit_9",
+          "surface": "DOOR"
+        },
+        {
+          "itemId": "wreath_lit_24",
+          "surface": "DOOR"
+        },
+        {
+          "itemId": "net_ww",
+          "surface": "SHRUBS"
+        },
+        {
+          "itemId": "clips_allinone",
+          "surface": "ROOFLINE"
+        },
+        {
+          "itemId": "smart_plug_outdoor",
+          "surface": "NONE"
+        }
+      ]
+    },
+    {
+      "id": "retro_multi",
+      "name": "Retro Multicolor",
+      "tagline": "1960s nostalgia, pure joy",
+      "description": "Big multicolor C9s on every roof edge, multicolor nets on the bushes and multicolor minis outlining the windows.",
+      "palette": [
+        "#FF2A2A",
+        "#22D04A",
+        "#2E6BFF",
+        "#FF9A1F",
+        "#FFE03A"
+      ],
+      "budgetTier": 1,
+      "architectures": [
+        "RANCH",
+        "BUNGALOW",
+        "COTTAGE",
+        "SPLIT_LEVEL",
+        "CAPE_COD",
+        "CRAFTSMAN",
+        "A_FRAME"
+      ],
+      "houseColors": [
+        "WHITE",
+        "LIGHT",
+        "BEIGE",
+        "GRAY",
+        "YELLOW",
+        "BLUE",
+        "DARK"
+      ],
+      "layers": [
+        {
+          "itemId": "c9_multi_strand",
+          "surface": "ROOFLINE"
+        },
+        {
+          "itemId": "mini_5mm_multi",
+          "surface": "WINDOWS"
+        },
+        {
+          "itemId": "net_multi",
+          "surface": "SHRUBS"
+        },
+        {
+          "itemId": "wreath_lit_24",
+          "surface": "DOOR"
+        },
+        {
+          "itemId": "clips_allinone",
+          "surface": "ROOFLINE"
+        }
+      ]
+    },
+    {
+      "id": "winter_wonderland",
+      "name": "Winter Wonderland",
+      "tagline": "Frosted, icy and dreamy",
+      "description": "Cool-white twinkling icicles along the eaves, falling-snow meteor tubes, blue nets on the shrubs and glowing snowflakes on the walls.",
+      "palette": [
+        "#DDEEFF",
+        "#3D7BFF",
+        "#FFFFFF"
+      ],
+      "budgetTier": 2,
+      "architectures": [
+        "MODERN",
+        "CONTEMPORARY",
+        "COLONIAL",
+        "SPLIT_LEVEL",
+        "TOWNHOUSE",
+        "RANCH",
+        "A_FRAME",
+        "APARTMENT",
+        "COMMERCIAL",
+        "CIVIC"
+      ],
+      "houseColors": [
+        "GRAY",
+        "BLUE",
+        "DARK",
+        "WHITE",
+        "LIGHT"
+      ],
+      "layers": [
+        {
+          "itemId": "c7_cool_strand",
+          "surface": "RAKES"
+        },
+        {
+          "itemId": "icicle_cool",
+          "surface": "EAVES"
+        },
+        {
+          "itemId": "meteor_tubes",
+          "surface": "EAVES",
+          "density": 0.6
+        },
+        {
+          "itemId": "snowflake_motif",
+          "surface": "WALL"
+        },
+        {
+          "itemId": "curtain_lights",
+          "surface": "WINDOWS",
+          "colorsOverride": [
+            "#DDEEFF"
+          ]
+        },
+        {
+          "itemId": "net_blue",
+          "surface": "SHRUBS"
+        },
+        {
+          "itemId": "clips_allinone",
+          "surface": "ROOFLINE"
+        }
+      ]
+    },
+    {
+      "id": "candy_cane",
+      "name": "Candy Cane Lane",
+      "tagline": "Sweet, striped, storybook",
+      "description": "Alternating red/white C9 roofline, candy-striped porch columns, a gift-wrapped front door and red bows everywhere.",
+      "palette": [
+        "#FF2A2A",
+        "#FFF3E0",
+        "#1E5631"
+      ],
+      "budgetTier": 1,
+      "architectures": [
+        "CAPE_COD",
+        "COTTAGE",
+        "CRAFTSMAN",
+        "BUNGALOW",
+        "VICTORIAN",
+        "FARMHOUSE",
+        "RANCH",
+        "CIVIC"
+      ],
+      "houseColors": [
+        "WHITE",
+        "LIGHT",
+        "GRAY",
+        "BLUE",
+        "GREEN",
+        "YELLOW",
+        "BEIGE"
+      ],
+      "layers": [
+        {
+          "itemId": "c9_redwhite",
+          "surface": "ROOFLINE"
+        },
+        {
+          "itemId": "column_candystripe",
+          "surface": "COLUMNS"
+        },
+        {
+          "itemId": "door_ribbon",
+          "surface": "DOOR"
+        },
+        {
+          "itemId": "wreath_lit_24",
+          "surface": "WINDOWS"
+        },
+        {
+          "itemId": "bow_velvet_red",
+          "surface": "WINDOWS"
+        },
+        {
+          "itemId": "net_ww",
+          "surface": "SHRUBS"
+        },
+        {
+          "itemId": "clips_allinone",
+          "surface": "ROOFLINE"
+        }
+      ]
+    },
+    {
+      "id": "modern_minimal",
+      "name": "Modern Minimal",
+      "tagline": "Clean lines, one bold statement",
+      "description": "A single crisp line of warm white tracing the architecture, outlined windows, and one oversized wreath as the focal point. Less is more.",
+      "palette": [
+        "#FFD58C",
+        "#1E5631"
+      ],
+      "budgetTier": 2,
+      "architectures": [
+        "MODERN",
+        "CONTEMPORARY",
+        "TOWNHOUSE",
+        "MEDITERRANEAN",
+        "A_FRAME",
+        "APARTMENT",
+        "COMMERCIAL"
+      ],
+      "houseColors": [
+        "DARK",
+        "GRAY",
+        "WHITE",
+        "LIGHT",
+        "BEIGE"
+      ],
+      "layers": [
+        {
+          "itemId": "spt_c9_bulk",
+          "surface": "ROOFLINE",
+          "colorsOverride": [
+            "#FFD58C"
+          ]
+        },
+        {
+          "itemId": "mini_5mm_ww",
+          "surface": "WINDOWS"
+        },
+        {
+          "itemId": "wreath_lit_36",
+          "surface": "FOCAL"
+        },
+        {
+          "itemId": "fairy_copper",
+          "surface": "SHRUBS"
+        },
+        {
+          "itemId": "clips_allinone",
+          "surface": "ROOFLINE"
+        },
+        {
+          "itemId": "smart_plug_outdoor",
+          "surface": "NONE"
+        }
+      ]
+    },
+    {
+      "id": "rustic_farmhouse",
+      "name": "Rustic Farmhouse",
+      "tagline": "Plaid, pine and porch-light warmth",
+      "description": "Warm globe lights draped along the porch, pine garland spiraled up the columns, buffalo-plaid bows on wreaths and a Moravian star over the entry.",
+      "palette": [
+        "#FFD08A",
+        "#1F5A35",
+        "#B3121B",
+        "#1A1A1A"
+      ],
+      "budgetTier": 2,
+      "architectures": [
+        "FARMHOUSE",
+        "CRAFTSMAN",
+        "BUNGALOW",
+        "COTTAGE",
+        "RANCH",
+        "CAPE_COD"
+      ],
+      "houseColors": [
+        "WHITE",
+        "LIGHT",
+        "BEIGE",
+        "GRAY",
+        "DARK",
+        "GREEN"
+      ],
+      "layers": [
+        {
+          "itemId": "c9_ww_strand",
+          "surface": "RAKES"
+        },
+        {
+          "itemId": "g40_globe",
+          "surface": "PORCH"
+        },
+        {
+          "itemId": "column_wrap",
+          "surface": "COLUMNS"
+        },
+        {
+          "itemId": "wreath_lit_24",
+          "surface": "WINDOWS"
+        },
+        {
+          "itemId": "bow_plaid",
+          "surface": "WINDOWS"
+        },
+        {
+          "itemId": "garland_lit_9",
+          "surface": "DOOR"
+        },
+        {
+          "itemId": "moravian_star",
+          "surface": "PEAK"
+        },
+        {
+          "itemId": "light_spheres",
+          "surface": "PORCH"
+        },
+        {
+          "itemId": "clips_allinone",
+          "surface": "ROOFLINE"
+        }
+      ]
+    },
+    {
+      "id": "victorian_grandeur",
+      "name": "Victorian Grandeur",
+      "tagline": "Gilded, layered, opulent",
+      "description": "Every gable and eave outlined in warm white, garland swags with gold bows, wreaths in every window, wrapped columns and a lighted star crowning the highest peak.",
+      "palette": [
+        "#FFC46B",
+        "#D4AF37",
+        "#1F5A35",
+        "#8B0000"
+      ],
+      "budgetTier": 3,
+      "architectures": [
+        "VICTORIAN",
+        "TUDOR",
+        "COLONIAL",
+        "FARMHOUSE",
+        "CIVIC"
+      ],
+      "houseColors": [
+        "WHITE",
+        "LIGHT",
+        "RED",
+        "BLUE",
+        "GREEN",
+        "YELLOW",
+        "DARK",
+        "BEIGE"
+      ],
+      "layers": [
+        {
+          "itemId": "c9_ww_strand",
+          "surface": "ROOFLINE"
+        },
+        {
+          "itemId": "icicle_ww",
+          "surface": "EAVES",
+          "density": 0.7
+        },
+        {
+          "itemId": "garland_swag",
+          "surface": "PORCH"
+        },
+        {
+          "itemId": "bow_gold",
+          "surface": "PORCH"
+        },
+        {
+          "itemId": "wreath_lit_24",
+          "surface": "WINDOWS"
+        },
+        {
+          "itemId": "bow_gold",
+          "surface": "WINDOWS"
+        },
+        {
+          "itemId": "window_candle",
+          "surface": "WINDOWS"
+        },
+        {
+          "itemId": "column_wrap",
+          "surface": "COLUMNS"
+        },
+        {
+          "itemId": "garland_lit_9",
+          "surface": "DOOR"
+        },
+        {
+          "itemId": "star_peak",
+          "surface": "PEAK"
+        },
+        {
+          "itemId": "ornament_cluster",
+          "surface": "PORCH"
+        },
+        {
+          "itemId": "clips_allinone",
+          "surface": "ROOFLINE"
+        }
+      ]
+    },
+    {
+      "id": "smart_show",
+      "name": "Smart RGB Light Show",
+      "tagline": "Animated, app-driven, jaw-dropping",
+      "description": "Addressable RGB eave lights running color chases and waves, meteor tubes for falling snow, and color-matched window curtains. Reprogram for every holiday.",
+      "palette": [
+        "#FF0040",
+        "#00FF7F",
+        "#0080FF",
+        "#FFD000",
+        "#FF00D0"
+      ],
+      "budgetTier": 3,
+      "architectures": [
+        "MODERN",
+        "CONTEMPORARY",
+        "SPLIT_LEVEL",
+        "RANCH",
+        "TOWNHOUSE",
+        "COLONIAL",
+        "MEDITERRANEAN",
+        "A_FRAME",
+        "APARTMENT",
+        "COMMERCIAL"
+      ],
+      "houseColors": [
+        "WHITE",
+        "LIGHT",
+        "GRAY",
+        "DARK",
+        "BEIGE",
+        "BLUE"
+      ],
+      "layers": [
+        {
+          "itemId": "rgb_permanent",
+          "surface": "ROOFLINE"
+        },
+        {
+          "itemId": "meteor_tubes",
+          "surface": "EAVES",
+          "density": 0.8
+        },
+        {
+          "itemId": "curtain_lights",
+          "surface": "WINDOWS",
+          "colorsOverride": [
+            "#FF00D0",
+            "#0080FF",
+            "#00FF7F"
+          ]
+        },
+        {
+          "itemId": "net_multi",
+          "surface": "SHRUBS"
+        },
+        {
+          "itemId": "smart_plug_outdoor",
+          "surface": "NONE"
+        }
+      ]
+    },
+    {
+      "id": "north_pole",
+      "name": "North Pole Brights",
+      "tagline": "Bold red & green, maximum cheer",
+      "description": "Alternating red and green roofline, red & green nets, a big lighted star and gift-wrapped door – the house Santa would pick.",
+      "palette": [
+        "#FF2A2A",
+        "#22D04A",
+        "#FFE7A3"
+      ],
+      "budgetTier": 1,
+      "architectures": [
+        "RANCH",
+        "CAPE_COD",
+        "BUNGALOW",
+        "COTTAGE",
+        "SPLIT_LEVEL",
+        "COLONIAL",
+        "CRAFTSMAN",
+        "APARTMENT",
+        "COMMERCIAL"
+      ],
+      "houseColors": [
+        "WHITE",
+        "LIGHT",
+        "BEIGE",
+        "GRAY",
+        "YELLOW"
+      ],
+      "layers": [
+        {
+          "itemId": "c9_multi_strand",
+          "surface": "ROOFLINE",
+          "colorsOverride": [
+            "#FF2A2A",
+            "#22D04A"
+          ]
+        },
+        {
+          "itemId": "mini_5mm_multi",
+          "surface": "WINDOWS",
+          "colorsOverride": [
+            "#FF2A2A",
+            "#22D04A"
+          ]
+        },
+        {
+          "itemId": "net_multi",
+          "surface": "SHRUBS",
+          "colorsOverride": [
+            "#FF2A2A",
+            "#22D04A"
+          ]
+        },
+        {
+          "itemId": "star_peak",
+          "surface": "PEAK"
+        },
+        {
+          "itemId": "door_ribbon",
+          "surface": "DOOR"
+        },
+        {
+          "itemId": "clips_allinone",
+          "surface": "ROOFLINE"
+        }
+      ]
+    },
+    {
+      "id": "silver_gold",
+      "name": "Champagne & Silver",
+      "tagline": "Elegant hotel-lobby sophistication",
+      "description": "Soft warm-white roofline layered with cool-white icicles, gold-bowed wreaths, wrapped columns and jumbo silver/gold ornaments on the porch.",
+      "palette": [
+        "#FFE2A8",
+        "#E6F2FF",
+        "#D4AF37",
+        "#C0C0C0"
+      ],
+      "budgetTier": 2,
+      "architectures": [
+        "COLONIAL",
+        "TUDOR",
+        "CONTEMPORARY",
+        "MEDITERRANEAN",
+        "VICTORIAN",
+        "TOWNHOUSE",
+        "APARTMENT",
+        "COMMERCIAL",
+        "CIVIC"
+      ],
+      "houseColors": [
+        "DARK",
+        "RED",
+        "GRAY",
+        "BLUE",
+        "BEIGE",
+        "WHITE"
+      ],
+      "layers": [
+        {
+          "itemId": "c9_ww_strand",
+          "surface": "RAKES",
+          "colorsOverride": [
+            "#FFE2A8"
+          ]
+        },
+        {
+          "itemId": "icicle_cool",
+          "surface": "EAVES"
+        },
+        {
+          "itemId": "wreath_lit_24",
+          "surface": "WINDOWS"
+        },
+        {
+          "itemId": "bow_gold",
+          "surface": "WINDOWS"
+        },
+        {
+          "itemId": "column_wrap",
+          "surface": "COLUMNS"
+        },
+        {
+          "itemId": "ornament_cluster",
+          "surface": "PORCH",
+          "colorsOverride": [
+            "#D4AF37",
+            "#C0C0C0"
+          ]
+        },
+        {
+          "itemId": "wreath_lit_36",
+          "surface": "DOOR"
+        },
+        {
+          "itemId": "clips_allinone",
+          "surface": "ROOFLINE"
+        }
+      ]
+    },
+    {
+      "id": "luminaria_hacienda",
+      "name": "Hacienda Luminaria",
+      "tagline": "Southwest warmth for stucco & tile",
+      "description": "Warm rope light tracing the parapet and arches (no clips on tile!), globe lights on the patio, warm curtains in the windows and a big wreath with a red bow on the door.",
+      "palette": [
+        "#FFC46B",
+        "#C8102E",
+        "#1F5A35"
+      ],
+      "budgetTier": 1,
+      "architectures": [
+        "MEDITERRANEAN",
+        "MODERN",
+        "RANCH",
+        "CONTEMPORARY"
+      ],
+      "houseColors": [
+        "BEIGE",
+        "LIGHT",
+        "WHITE",
+        "RED"
+      ],
+      "layers": [
+        {
+          "itemId": "rope_railing",
+          "surface": "ROOFLINE"
+        },
+        {
+          "itemId": "g40_globe",
+          "surface": "PORCH"
+        },
+        {
+          "itemId": "curtain_lights",
+          "surface": "WINDOWS"
+        },
+        {
+          "itemId": "wreath_lit_36",
+          "surface": "DOOR"
+        },
+        {
+          "itemId": "bow_velvet_red",
+          "surface": "DOOR"
+        },
+        {
+          "itemId": "fairy_copper",
+          "surface": "SHRUBS"
+        },
+        {
+          "itemId": "light_spheres",
+          "surface": "PORCH"
+        }
+      ]
+    },
+    {
+      "id": "cozy_cottage",
+      "name": "Enchanted Cottage",
+      "tagline": "Fairy-tale sparkle on a budget",
+      "description": "Copper fairy lights along every edge, warm icicles, silhouette clings and candles in the windows, a garland door with plaid bow – the cheapest look that still stops traffic.",
+      "palette": [
+        "#FFC970",
+        "#1F5A35",
+        "#B3121B"
+      ],
+      "budgetTier": 1,
+      "architectures": [
+        "COTTAGE",
+        "BUNGALOW",
+        "CAPE_COD",
+        "TUDOR",
+        "TOWNHOUSE",
+        "A_FRAME"
+      ],
+      "houseColors": [
+        "WHITE",
+        "LIGHT",
+        "BEIGE",
+        "GREEN",
+        "BLUE",
+        "YELLOW",
+        "RED",
+        "GRAY"
+      ],
+      "layers": [
+        {
+          "itemId": "fairy_copper",
+          "surface": "RAKES"
+        },
+        {
+          "itemId": "icicle_ww",
+          "surface": "EAVES"
+        },
+        {
+          "itemId": "window_candle",
+          "surface": "WINDOWS"
+        },
+        {
+          "itemId": "window_silhouette",
+          "surface": "WINDOWS",
+          "density": 0.5
+        },
+        {
+          "itemId": "garland_lit_9",
+          "surface": "DOOR"
+        },
+        {
+          "itemId": "bow_plaid",
+          "surface": "DOOR"
+        },
+        {
+          "itemId": "net_ww",
+          "surface": "SHRUBS"
+        },
+        {
+          "itemId": "clips_allinone",
+          "surface": "ROOFLINE"
+        }
+      ]
+    }
+  ]
+}

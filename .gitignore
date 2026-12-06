@@ -1,0 +1,38 @@
+# Build output
+.gradle/
+.kotlin/
+build/
+app/build/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+output-metadata.json
+
+# IDE / OS
+*.iml
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Secrets — never commit (API keys, signing keys, Firebase config)
+local.properties
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+.env
+.env.*
+google-services.json
+**/google-services.json
+
+# Internal-only documents
+docs/LICENSE_AUDIT.md
+
+# Local tooling
+.claude/settings.local.json
+.codegraph/

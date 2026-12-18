@@ -104,6 +104,7 @@ fun TwinkleTrimApp(vm: MainViewModel) {
     val capture = rememberGraphicsLayer()
     var showPlan by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
+    var sharing by remember { mutableStateOf(false) } // recording the share clip (~3 s)
     var showPicker by remember { mutableStateOf(false) }
     var showMap by remember { mutableStateOf(false) }
     var hint by remember { mutableStateOf(true) }
@@ -138,7 +139,7 @@ fun TwinkleTrimApp(vm: MainViewModel) {
     val chrome = ((reveal.value - 0.35f) / 0.65f).coerceIn(0f, 1f)
 
     Box(Modifier.fillMaxSize().background(Ink)) {
-        HouseView(vm.scene, vm.layers, vm.ambience, vm.viewMode, capture, onInteract = { hint = false })
+        HouseView(vm.scene, vm.layers, vm.ambience, vm.viewMode, capture, onInteract = { hint = false }, holiday = vm.holiday)
 
         // top scrim for legibility
         Box(Modifier.fillMaxWidth().height(140.dp).background(Brush.verticalGradient(listOf(Ink.copy(alpha = 0.7f), Color.Transparent))))
@@ -150,11 +151,12 @@ fun TwinkleTrimApp(vm: MainViewModel) {
                 Column(Modifier.weight(1f).padding(top = 2.dp, start = 4.dp)) {
                     Wordmark(28.sp)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Deck the Walls", color = Gold, fontSize = 12.sp, letterSpacing = 2.sp)
+                        Text(vm.holiday.tagline.ifBlank { "Deck the Walls" }, color = Gold, fontSize = 12.sp, letterSpacing = 2.sp)
                         Spacer(Modifier.width(8.dp))
                         Canvas(Modifier.width(56.dp).height(10.dp)) { drawSwoosh(1.5f) }
                     }
                 }
+                if (vm.holidays.size > 1) { GlassButton(vm.holiday.glyph(), { vm.nextHoliday() }, size = 40.dp); Spacer(Modifier.width(8.dp)) }
                 GlassButton(Glyph.GEAR, { showSettings = true }, size = 40.dp)
             } else {
                 GlassButton(Glyph.BACK, { vm.home() })
@@ -172,12 +174,13 @@ fun TwinkleTrimApp(vm: MainViewModel) {
                     AnimatedVisibility(vm.busy, enter = fadeIn(), exit = fadeOut(tween(800))) { MiniSteps(vm.steps) }
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (vm.holidays.size > 1) GlassButton(vm.holiday.glyph(), vm::nextHoliday)
                     GlassButton(vm.ambience.glyph(), vm::cycleAmbience)
                     if (vm.scene.photoGeometry != null) GlassButton(if (vm.viewMode == ViewMode.MODEL) Glyph.PHOTO else Glyph.CUBE, vm::toggleView)
                     if (vm.aiReady) GlassButton(Glyph.CAMERA_ADD, { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) })
                     // Google's terms bar re-sharing Street View imagery; the 3D model view is ours to share.
                     val streetViewShown = vm.viewMode == ViewMode.PHOTO && vm.scene.profile.sources.any { it.startsWith("Google Street View") }
-                    if (!streetViewShown) GlassButton(Glyph.SHARE, { scope.launch { share(ctx, capture.toImageBitmap().asAndroidBitmap()); com.twinkletrim.app.data.Metrics.shared() } })
+                    if (!streetViewShown) GlassButton(Glyph.SHARE, accent = sharing, onClick = { if (!sharing) scope.launch { sharing = true; try { share(ctx, vm) { capture.toImageBitmap().asAndroidBitmap() } } finally { sharing = false }; com.twinkletrim.app.data.Metrics.shared() } })
                 }
             }
         }
@@ -439,16 +442,29 @@ private suspend fun currentLocation(ctx: Context): Pair<LatLng, Boolean>? {
     return null
 }
 
-private suspend fun share(ctx: Context, bmp: android.graphics.Bitmap) {
-    val uri = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-        val dir = File(ctx.cacheDir, "shared").apply { mkdirs() }
-        val f = File(dir, "twinkletrim.jpg")
-        f.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 92, it) }
-        FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
+/**
+ * Share the design: a 3-second clip of the twinkling house (falls back to a still), plus a link that
+ * opens the same house and look in TwinkleTrim when a share host is configured.
+ */
+private suspend fun share(ctx: Context, vm: MainViewModel, frame: suspend () -> android.graphics.Bitmap) {
+    val dir = File(ctx.cacheDir, "shared").apply { mkdirs() }
+    val first = frame()
+    val clip = runCatching {
+        val c = ShareClip(File(dir, "twinkletrim.mp4"), first.width, first.height)
+        c.add(first)
+        repeat(35) { delay(1000L / 12); c.add(frame()) }
+        c.finish()
+    }.getOrNull()
+    val file = clip ?: kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        File(dir, "twinkletrim.jpg").also { f -> f.outputStream().use { first.compress(android.graphics.Bitmap.CompressFormat.JPEG, 92, it) } }
     }
+    val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", file)
+    val p = vm.scene.profile
+    val link = if (vm.isDemo) null else com.twinkletrim.app.data.SharedLink.build(com.twinkletrim.app.BuildConfig.SHARE_HOST, p.location, p.address, vm.look.look.id, vm.holiday.id)
+    val text = (vm.holiday.tagline.ifBlank { "Deck the Walls" }) + " ✨ — designed with TwinkleTrim" + (link?.let { "\n$it" } ?: "")
     runCatching {
         ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
-            type = "image/jpeg"; putExtra(Intent.EXTRA_STREAM, uri); putExtra(Intent.EXTRA_TEXT, "Deck the Walls ✨ — designed with TwinkleTrim")
+            type = if (clip != null) "video/mp4" else "image/jpeg"; putExtra(Intent.EXTRA_STREAM, uri); putExtra(Intent.EXTRA_TEXT, text)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }, null))
     }

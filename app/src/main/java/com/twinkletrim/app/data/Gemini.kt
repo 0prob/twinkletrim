@@ -26,7 +26,7 @@ class GeminiFacadeAnalyzer(private val key: String, private val settings: Settin
     override val name = "Gemini"
 
     override suspend fun analyze(image: Bitmap, context: String): FacadeAnalysis = withContext(Dispatchers.IO) {
-        val img = FacadeAnalyzer.jpegBase64(image)
+        val img = FacadeSpec.jpegBase64(image)
         val models = listOfNotNull(settings?.geminiModel?.takeIf { it.isNotBlank() }) + Gemini.flashModels(key).getOrThrow()
         var lastErr = "no Gemini model available for this key"; var rank = -1
         // Keep the most telling failure: "busy" beats a quota 429, which beats a retired model's 404.
@@ -73,10 +73,10 @@ class GeminiFacadeAnalyzer(private val key: String, private val settings: Settin
     }
 
     private fun request(img: String, context: String, strict: Boolean): JsonObject {
-        val prompt = FacadeAnalyzer.prompt(context) +
-            if (strict) "" else "\nReturn one JSON object that matches this JSON Schema exactly:\n" + toJson(FacadeAnalyzer.SCHEMA)
+        val prompt = FacadeSpec.prompt(context) +
+            if (strict) "" else "\nReturn one JSON object that matches this JSON Schema exactly:\n" + toJson(FacadeSpec.SCHEMA)
         return obj(
-            "systemInstruction" to obj("parts" to arr(obj("text" to JsonPrimitive(FacadeAnalyzer.SYSTEM)))),
+            "systemInstruction" to obj("parts" to arr(obj("text" to JsonPrimitive(FacadeSpec.SYSTEM)))),
             "contents" to arr(obj("role" to JsonPrimitive("user"), "parts" to arr(
                 obj("inlineData" to obj("mimeType" to JsonPrimitive("image/jpeg"), "data" to JsonPrimitive(img))),
                 obj("text" to JsonPrimitive(prompt)),
@@ -84,7 +84,7 @@ class GeminiFacadeAnalyzer(private val key: String, private val settings: Settin
             "generationConfig" to JsonObject(buildMap {
                 put("responseMimeType", JsonPrimitive("application/json"))
                 put("temperature", JsonPrimitive(0.2))
-                if (strict) put("responseJsonSchema", toJson(FacadeAnalyzer.SCHEMA))
+                if (strict) put("responseJsonSchema", toJson(FacadeSpec.SCHEMA))
             }),
         )
     }

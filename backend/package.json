@@ -1,0 +1,24 @@
+{
+  "name": "twinkletrim-backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "TwinkleTrim API: façade photo reading, property records and the live decor catalog (Cloud Run).",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "start": "node dist/server.js",
+    "dev": "APP_CHECK=off CATALOG_PATH=../app/src/main/assets/decor_catalog.json node --watch --experimental-strip-types src/server.ts",
+    "test": "node --test --experimental-strip-types src/*.test.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
+    "firebase-admin": "^14.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

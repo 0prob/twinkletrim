@@ -75,6 +75,31 @@ fun PlanSheet(vm: MainViewModel, onDismiss: () -> Unit) {
     val m = vm.scene.measured
     val ctx = LocalContext.current
     var shoppingItem by remember { mutableStateOf<BomLine?>(null) }
+    var swapping by remember { mutableStateOf<Int?>(null) }
+    var guideOpen by remember { mutableStateOf(false) }
+    val power = com.twinkletrim.app.domain.PowerPlan.of(est, vm.holiday)
+    swapping?.let { i ->
+        val cur = vm.effectiveLook.layers.getOrNull(i)?.itemId
+        AlertDialog(
+            onDismissRequest = { swapping = null },
+            containerColor = SheetBg,
+            title = { Text("Swap", color = Color.White) },
+            text = {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(vm.alternatives(i)) { alt ->
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                            .background(if (alt.id == cur) Gold.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.05f))
+                            .clickable { vm.swapLayer(i, alt.id); swapping = null }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(categoryIcon(alt.category), fontSize = 16.sp); Spacer(Modifier.width(10.dp))
+                            Text(alt.name, color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text("$" + "%,.0f".format(alt.priceUsd), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+                        }
+                    }
+                }
+            },
+            confirmButton = { Text("Original", color = Gold, modifier = Modifier.clickable { vm.swapLayer(i, null); swapping = null }.padding(12.dp)) },
+        )
+    }
     LaunchedEffect(vm.look.look.id) { if (!vm.isDemo) Metrics.planOpened(vm.look.look.id, est.total, est.lines.size) }
     shoppingItem?.let { line ->
         AlertDialog(
@@ -110,7 +135,7 @@ fun PlanSheet(vm: MainViewModel, onDismiss: () -> Unit) {
             item {
                 Row(verticalAlignment = Alignment.Bottom) {
                     Column(Modifier.weight(1f)) {
-                        Text(vm.look.look.name, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium)
+                        Text(vm.look.look.name + if (vm.swaps.isNotEmpty()) " · mixed" else "", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium)
                         Text(vm.look.look.description, color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
                     }
                     Spacer(Modifier.width(12.dp))
@@ -125,7 +150,46 @@ fun PlanSheet(vm: MainViewModel, onDismiss: () -> Unit) {
                     Stat("⚡", "${est.watts.toInt()} W")
                 }
             }
+            item {
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.05f)).padding(12.dp)) {
+                    Text("⚡  ${"%,.0f".format(power.watts)} W  ·  ${"%.1f".format(power.amps)} A  ·  ${power.circuits} circuit${if (power.circuits == 1) "" else "s"}  ·  ${power.zones} plug-in zone${if (power.zones == 1) "" else "s"}",
+                        color = Color.White, fontSize = 13.sp)
+                    Text("About $" + "%,.0f".format(power.cost) + " of electricity for the season (${power.hoursPerNight} h × ${power.nights} nights at $" + "%.2f".format(power.ratePerKwh) + "/kWh)" +
+                        if (power.hasTimer) "" else ". Add a timer so it never runs all night.", color = Color.White.copy(alpha = 0.5f), fontSize = 11.sp)
+                }
+            }
+            // Mix my own look: swap any layer for another item that hangs the same way.
+            val mixable = vm.look.look.layers.withIndex().filter { (i, ly) -> ly.surface != "NONE" && vm.repo.item(ly.itemId)?.category != "ACCESSORY" && vm.alternatives(i).size > 1 }
+            if (mixable.isNotEmpty()) item {
+                Text("Mix it", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, letterSpacing = 1.sp)
+                Spacer(Modifier.height(6.dp))
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    mixable.forEach { (i, _) ->
+                        val item = vm.repo.item(vm.effectiveLook.layers[i].itemId) ?: return@forEach
+                        val swapped = i in vm.swaps
+                        Text(categoryIcon(item.category) + " " + item.name.substringBefore(" (").substringBefore(" –"), color = if (swapped) Gold else Color.White, fontSize = 12.sp,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = if (swapped) 0.12f else 0.06f))
+                                .clickable { swapping = i }.padding(horizontal = 10.dp, vertical = 6.dp))
+                    }
+                }
+            }
             items(est.lines) { l -> BomRow(l) { shoppingItem = l } }
+            item {
+                Row(Modifier.fillMaxWidth().clickable { guideOpen = !guideOpen }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("🪜  Install guide for this house", color = Gold, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                    Text(if (guideOpen) "–" else "+", color = Gold, fontSize = 18.sp)
+                }
+            }
+            if (guideOpen) items(com.twinkletrim.app.domain.InstallGuide.steps(est, power).withIndex().toList()) { (n, st) ->
+                Row {
+                    Text("${n + 1}", color = Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(24.dp))
+                    Column {
+                        Text(st.title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                        Text(st.detail, color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+                    }
+                }
+            }
             // Street View stills can't be shown without Google's logo, and never beside non-Google imagery.
             val streetView = p.sources.any { it.startsWith("Google Street View") }
             vm.scene.photo?.takeIf { !streetView }?.let { ph ->
@@ -217,7 +281,7 @@ private fun BomRow(l: BomLine, onShop: () -> Unit) {
 
 private fun categoryIcon(c: String) = when (c) {
     "ROOFLINE" -> "💡"; "ICICLE" -> "🧊"; "SHRUB" -> "🌲"; "ACCENT" -> "✨"; "WINDOW" -> "🕯"; "WREATH" -> "🎄"
-    "GARLAND" -> "🌿"; "BOW" -> "🎀"; "MOTIF" -> "⭐"; "DOOR" -> "🎁"; "SMART" -> "🌈"; else -> "🔌"
+    "GARLAND" -> "🌿"; "BOW" -> "🎀"; "MOTIF" -> "⭐"; "DOOR" -> "🎁"; "SMART" -> "🌈"; "PUMPKIN" -> "🎃"; "BUNTING" -> "🇺🇸"; else -> "🔌"
 }
 
 /** "Wrong house?" — scrollable satellite map of the block; tap the right building. */

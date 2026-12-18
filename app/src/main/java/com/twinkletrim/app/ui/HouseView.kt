@@ -57,6 +57,7 @@ fun HouseView(
     captureLayer: GraphicsLayer,
     modifier: Modifier = Modifier,
     onInteract: () -> Unit = {},
+    holiday: com.twinkletrim.app.data.HolidaySpec = com.twinkletrim.app.data.HolidaySpec.CHRISTMAS,
 ) {
     val time = remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
@@ -128,12 +129,12 @@ fun HouseView(
                 DecorRenderer.draw(this, rc, layers)
                 vignette(rc)
             }
-            Scene3D.drawSnowfall(this, ambience, t)
+            Scene3D.drawWeather(this, ambience, t, holiday.sky)
         } else {
             val c = if (!touched) cam.copy(yaw = (18f * sin(t * 0.21f)).also { autoYaw[0] = it }) else cam
             Scene3D.drawSky(this, ambience, t)
             val pj = Projector(scene.house, c, size)
-            val g = Scene3D.drawHouse(this, scene.house, pj, ambience, t)
+            val g = Scene3D.drawHouse(this, scene.house, pj, ambience, t, snow = holiday.ground == "SNOW")
             val rc = RC(size, g, pj.pxPerFt(), ambience, t)
             DecorRenderer.draw(this, rc, layers)
             // light spill on the snow in front of the house
@@ -143,7 +144,7 @@ fun HouseView(
                     Offset(base.x - size.width * 0.45f, base.y - size.width * 0.12f), Size(size.width * 0.9f, size.width * 0.24f),
                     blendMode = androidx.compose.ui.graphics.BlendMode.Plus)
             }
-            Scene3D.drawSnowfall(this, ambience, t)
+            Scene3D.drawWeather(this, ambience, t, holiday.sky)
         }
     }
 }

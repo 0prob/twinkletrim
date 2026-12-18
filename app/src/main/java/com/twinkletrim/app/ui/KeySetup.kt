@@ -73,7 +73,7 @@ fun SettingsSheet(vm: MainViewModel, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     val values = remember { mutableStateMapOf<String, String>().apply { KeyCheck.specs.forEach { put(it.id, KeyCheck.get(s, it.id)) } } }
     val states = remember { mutableStateMapOf<String, KeyState>() }
-    var open by remember { mutableStateOf(KeyCheck.specs.firstOrNull { KeyCheck.get(s, it.id).isBlank() }?.id) }
+    var open by remember { mutableStateOf(KeyCheck.specs.firstOrNull { s.byoKeys && KeyCheck.get(s, it.id).isBlank() }?.id) }
     var pending by remember { mutableStateOf<String?>(null) }
     var ai by remember { mutableStateOf(s.useAi) }
 
@@ -97,7 +97,7 @@ fun SettingsSheet(vm: MainViewModel, onDismiss: () -> Unit) {
         save(spec, key); return true
     }
 
-    LaunchedEffect(Unit) { KeyCheck.specs.forEach(::verify) }
+    LaunchedEffect(Unit) { if (s.byoKeys) KeyCheck.specs.forEach(::verify) }
 
     // Back from the provider's page: take the key straight off the clipboard.
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -114,7 +114,8 @@ fun SettingsSheet(vm: MainViewModel, onDismiss: () -> Unit) {
             Text("Data sources", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium)
             Text("✓ Built in, no key: OpenStreetMap, Overture building heights, KartaView street photos, US Census",
                 color = TrimGreen.copy(alpha = 0.85f), fontSize = 12.sp)
-            KeyCheck.specs.forEach { spec ->
+            // Release builds take no keys: photo reading and property records run on the TwinkleTrim backend.
+            if (s.byoKeys) KeyCheck.specs.forEach { spec ->
                 KeyRow(spec, values[spec.id].orEmpty(), states[spec.id] ?: KeyState.NONE, open == spec.id, pending == spec.id,
                     onToggle = { open = if (open == spec.id) null else spec.id },
                     onGet = {
@@ -133,7 +134,8 @@ fun SettingsSheet(vm: MainViewModel, onDismiss: () -> Unit) {
                 Text("AI photo reading", color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
                 Switch(ai, { ai = it; s.useAi = it }, colors = SwitchDefaults.colors(checkedTrackColor = Gold))
             }
-            Text("Gemini's free tier may use photos to improve Google's products. Keys stay on this phone.",
+            Text(if (s.byoKeys) "Gemini's free tier may use photos to improve Google's products. Keys stay on this phone."
+                else "Street photos of a home are read by ${s.aiProvider} to place lights. TwinkleTrim doesn't store them.",
                 color = Color.White.copy(alpha = 0.35f), fontSize = 11.sp)
             var stats by remember { mutableStateOf(s.usageStats) }
             Row(verticalAlignment = Alignment.CenterVertically) {

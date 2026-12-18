@@ -38,7 +38,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /** Minimal line glyphs drawn in code (no icon font dependency). */
-enum class Glyph { BACK, SEARCH, PIN, GEAR, SHARE, BAG, CUBE, PHOTO, CAMERA_ADD, CLOSE, MOON, DUSK, SUN, GO, MAP, LOCATE }
+enum class Glyph { BACK, SEARCH, PIN, GEAR, SHARE, BAG, CUBE, PHOTO, CAMERA_ADD, CLOSE, MOON, DUSK, SUN, GO, MAP, LOCATE, TREE, PUMPKIN, FIREWORK }
 
 @Composable
 fun GlyphIcon(g: Glyph, modifier: Modifier = Modifier, tint: Color = Color.White, size: Dp = 22.dp) {
@@ -102,6 +102,20 @@ fun GlyphIcon(g: Glyph, modifier: Modifier = Modifier, tint: Color = Color.White
                 drawCircle(tint, s * .26f, c, style = st); drawCircle(tint, s * .08f, c)
                 listOf(Offset(0f, -1f), Offset(0f, 1f), Offset(-1f, 0f), Offset(1f, 0f)).forEach { d -> drawLine(tint, c + d * (s * .3f), c + d * (s * .44f), st.width, StrokeCap.Round) }
             }
+            Glyph.TREE -> { // stacked pine with a star
+                drawPath(Path().apply { moveTo(.5f * s, .16f * s); lineTo(.74f * s, .5f * s); lineTo(.62f * s, .5f * s); lineTo(.82f * s, .78f * s)
+                    lineTo(.18f * s, .78f * s); lineTo(.38f * s, .5f * s); lineTo(.26f * s, .5f * s); close() }, tint, style = st)
+                drawLine(tint, p(.5f, .78f), p(.5f, .9f), st.width, StrokeCap.Round)
+                drawCircle(Color(0xFFFFC46B), s * .07f, p(.5f, .12f))
+            }
+            Glyph.PUMPKIN -> {
+                drawOval(tint, p(.14f, .3f), Size(.42f * s, .56f * s), style = st); drawOval(tint, p(.44f, .3f), Size(.42f * s, .56f * s), style = st)
+                drawLine(tint, p(.5f, .3f), p(.56f, .14f), st.width, StrokeCap.Round)
+            }
+            Glyph.FIREWORK -> {
+                for (k in 0 until 8) { val a = k * Math.PI.toFloat() / 4; drawLine(tint, c + Offset(cos(a), sin(a)) * (s * .14f), c + Offset(cos(a), sin(a)) * (s * .4f), st.width, StrokeCap.Round) }
+                drawCircle(Color(0xFFFFC46B), s * .07f, c)
+            }
             Glyph.DUSK -> {
                 drawArc(tint, 180f, 180f, true, p(.24f, .36f), Size(.52f * s, .52f * s))
                 drawLine(tint, p(.1f, .64f), p(.9f, .64f), st.width, StrokeCap.Round)
@@ -110,6 +124,8 @@ fun GlyphIcon(g: Glyph, modifier: Modifier = Modifier, tint: Color = Color.White
         }
     }
 }
+
+fun com.twinkletrim.app.data.HolidaySpec.glyph() = runCatching { Glyph.valueOf(glyph) }.getOrDefault(Glyph.TREE)
 
 fun Ambience.glyph() = when (this) { Ambience.NIGHT -> Glyph.MOON; Ambience.DUSK -> Glyph.DUSK; Ambience.DAY -> Glyph.SUN }
 

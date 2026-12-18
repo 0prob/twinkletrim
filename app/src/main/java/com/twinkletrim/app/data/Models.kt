@@ -11,7 +11,30 @@ data class DecorCatalog(
     val notes: String = "",
     val items: List<DecorItem>,
     val looks: List<DecorLook>,
+    /** Seasons the catalog decorates for. Older catalogs without this field are Christmas-only. */
+    val holidays: List<HolidaySpec> = listOf(HolidaySpec.CHRISTMAS),
 )
+
+/**
+ * A decorating season. Its window is month-day bounds (inclusive, "MM-DD"); a window may wrap the
+ * new year. [sky] picks the ambient effect ("SNOW", "BATS", "FIREWORKS", "NONE") and [ground] the lawn
+ * ("SNOW" or "GRASS"); [glyph] is the picker icon.
+ */
+@Serializable
+data class HolidaySpec(
+    val id: String,
+    val name: String,
+    val tagline: String = "",
+    val start: String,
+    val end: String,
+    val sky: String = "NONE",
+    val ground: String = "GRASS",
+    val glyph: String = "STAR",
+) {
+    companion object {
+        val CHRISTMAS = HolidaySpec("christmas", "Christmas", "Deck the Walls", "11-01", "01-06", sky = "SNOW", ground = "SNOW", glyph = "TREE")
+    }
+}
 
 @Serializable
 data class RenderSpec(
@@ -66,6 +89,8 @@ data class DecorLook(
     val architectures: List<String>,
     val houseColors: List<String>,
     val layers: List<LookLayer>,
+    /** [HolidaySpec.id] this look belongs to. */
+    val holiday: String = "christmas",
 )
 
 // ---------------------------------------------------------------- Property
@@ -262,6 +287,8 @@ data class BomLine(
     val lengthFt: Double?,
     val cost: Double,
     val surface: String,
+    /** Indexes of the look layers this line was bought for (what a swap replaces). Empty for added accessories. */
+    val layers: List<Int> = emptyList(),
 )
 
 data class Estimate(

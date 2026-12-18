@@ -38,6 +38,20 @@ class CatalogRepository(private val context: Context) {
         parsed
     }
 
+    /**
+     * Fetch the live catalog from the backend and install it when it is newer than the one in use.
+     * Returns true when a newer catalog was installed (the caller re-ranks looks). Offline or no
+     * backend configured: false, and the bundled/previously installed catalog stays.
+     */
+    suspend fun refresh(baseUrl: String): Boolean {
+        if (baseUrl.isBlank()) return false
+        val (code, body) = runCatching { Http.call(baseUrl.trimEnd('/') + "/v1/catalog", timeoutSec = 15) }.getOrNull() ?: return false
+        if (code != 200) return false
+        val remote = runCatching { json.decodeFromString(DecorCatalog.serializer(), body) }.getOrNull() ?: return false
+        if (remote.version <= catalog().version) return false
+        return installOverride(body).isSuccess
+    }
+
     fun item(id: String): DecorItem? = catalog().items.firstOrNull { it.id == id }
 
     fun itemsByCategory(category: String) = catalog().items.filter { it.category == category }

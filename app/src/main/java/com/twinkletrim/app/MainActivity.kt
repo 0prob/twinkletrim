@@ -22,6 +22,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Metrics.init(this, Settings(this).usageStats)
+        com.twinkletrim.app.data.Variant.installAppCheck(this) // before the first backend call
         enableEdgeToEdge(SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = com.twinkletrim.app.ui.TrimGreen, secondary = Gold, background = com.twinkletrim.app.ui.Brand.Night, surface = com.twinkletrim.app.ui.Brand.Sheet)) {

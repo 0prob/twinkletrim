@@ -118,7 +118,7 @@ Unit tests cover geocoding helpers, polygon geometry, shared-link parsing, attri
 
 ### API keys (optional)
 
-The easiest way is in the app: ⚙ → **Get key** for each service. The best free setup is **Gemini + Mapillary**.
+**Debug builds** take keys in the app (⚙ → **Get key**); the best free setup is **Gemini + Mapillary**. **Release builds take no keys from people**: photo reading (Gemini, then Claude) and RentCast property records run on the backend in [`backend/`](backend/), which holds the keys. Debug builds fall back to the backend when no key is entered.
 
 For local development you can also put keys in `local.properties`, which is gitignored:
 
@@ -130,7 +130,21 @@ MAPILLARY_TOKEN=...       # free: mapillary.com/dashboard/developers
 GEMINI_API_KEY=...        # free: aistudio.google.com/api-keys
 ```
 
-These values are compiled into **debug builds only**. Release builds always get empty strings.
+These values are compiled into **debug builds only**. Release builds always get empty strings. Only the Claude SDK path needs the debug build: it is a `debugImplementation` dependency, which is what lets release builds shrink with R8 (~2.6 MB).
+
+### Backend, catalog and share links
+
+| Key in `local.properties` | Purpose |
+|---|---|
+| `BACKEND_URL` | TwinkleTrim backend, e.g. `https://api.example.com`. Serves `/v1/catalog` (a newer catalog installs on launch), `/v1/facade/analyze` and `/v1/property/record` |
+| `SHARE_HOST` | Host for design links `https://<host>/h?ll=…&a=…&look=…&hol=…`; also registered as a verified app link. Host `/.well-known/assetlinks.json` there |
+| `MAPILLARY_CLIENT_TOKEN` | Mapillary client token shipped in release builds (client tokens are meant to be public) |
+
+The backend needs Firebase App Check: add `app/google-services.json`, register the app for Play Integrity, and in debug register the token the debug provider logs. See [`backend/README.md`](backend/README.md).
+
+### Holidays
+
+The catalog defines each holiday (`holidays`: date window, sky effect, ground) and tags every look with one. The app opens on the season in progress or the next one to start; the holiday button in the top bar switches. Add a season by adding a `holidays` entry and looks with that `holiday` id, then bump `version`.
 
 ### Monetization (optional)
 
@@ -148,7 +162,8 @@ Firebase / Google Analytics 4 turns on only when `app/google-services.json` is p
 
 ## Privacy and security
 
-- **No accounts and no TwinkleTrim server.** The app calls data providers directly. A backend proxy for paid providers is planned before public release; see [`docs/BACKEND_DESIGN.md`](docs/BACKEND_DESIGN.md).
+- **No accounts.** Free data providers are called directly. Paid providers (AI photo reading, RentCast) go through the TwinkleTrim backend, which checks Firebase App Check and rate-limits per device; see [`docs/BACKEND_DESIGN.md`](docs/BACKEND_DESIGN.md).
+- **Design links carry the house's address and coordinates**, because opening one rebuilds that house; they're only created when the person taps Share.
 - **Analytics never carry addresses, coordinates, photos or keys.** No advertising ID: the `AD_ID` and AdServices permissions are removed. Google Ads consent signals are always denied.
 - **Consent-aware:** the Usage stats switch starts **off** in the EEA, UK and Switzerland. Turning it off resets the analytics ID.
 - **No secrets in the repo or in release builds.** Keys, signing configs and Firebase config are gitignored, and CI runs a gitleaks secret scan on every push.
@@ -166,7 +181,7 @@ Without a keystore the bundle is left unsigned, never debug-signed. Enroll in Pl
 
 ## Status
 
-TwinkleTrim is **pre-release**. Before a public Play Store launch it still needs the provider backend, final provider licensing and attribution, and a hosted privacy policy.
+TwinkleTrim is **pre-release**. Before a public Play Store launch it still needs the backend deployed (with App Check enforced), final provider licensing and attribution, and a hosted privacy policy.
 
 ## License
 

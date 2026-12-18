@@ -3,37 +3,49 @@ package com.twinkletrim.app.data
 import android.content.Context
 import com.twinkletrim.app.BuildConfig
 
-/** API keys entered by the user (fall back to keys baked in from local.properties). */
+/**
+ * Settings and provider keys. Debug builds take keys typed into Settings or baked from local.properties.
+ * Release builds never take a key from the person (plain SharedPreferences is no place for secrets):
+ * model calls and property records go through the TwinkleTrim backend instead.
+ */
 class Settings(private val context: Context) {
     private val prefs = context.getSharedPreferences("twinkletrim", Context.MODE_PRIVATE)
+    /** Whether keys can be entered in Settings (debug builds only). */
+    val byoKeys: Boolean get() = BuildConfig.DEBUG
+    private fun key(id: String, baked: String) = if (byoKeys) prefs.getString(id, null)?.takeIf { it.isNotBlank() } ?: baked else baked
+    val backend: Backend? by lazy { BuildConfig.BACKEND_URL.takeIf { it.isNotBlank() }?.let { Backend(context, it) } }
 
     var googleKey: String
-        get() = prefs.getString("google", null)?.takeIf { it.isNotBlank() } ?: BuildConfig.GOOGLE_MAPS_API_KEY
+        get() = key("google", BuildConfig.GOOGLE_MAPS_API_KEY)
         set(v) = prefs.edit().putString("google", v.trim()).apply()
     var anthropicKey: String
-        get() = prefs.getString("anthropic", null)?.takeIf { it.isNotBlank() } ?: BuildConfig.ANTHROPIC_API_KEY
+        get() = key("anthropic", BuildConfig.ANTHROPIC_API_KEY)
         set(v) = prefs.edit().putString("anthropic", v.trim()).apply()
     var rentcastKey: String
-        get() = prefs.getString("rentcast", null)?.takeIf { it.isNotBlank() } ?: BuildConfig.RENTCAST_API_KEY
+        get() = key("rentcast", BuildConfig.RENTCAST_API_KEY)
         set(v) = prefs.edit().putString("rentcast", v.trim()).apply()
     var mapillaryToken: String
-        get() = prefs.getString("mapillary", null)?.takeIf { it.isNotBlank() } ?: BuildConfig.MAPILLARY_TOKEN
+        get() = key("mapillary", BuildConfig.MAPILLARY_TOKEN)
         set(v) = prefs.edit().putString("mapillary", v.trim()).apply()
     var geminiKey: String
-        get() = prefs.getString("gemini", null)?.takeIf { it.isNotBlank() } ?: BuildConfig.GEMINI_API_KEY
+        get() = key("gemini", BuildConfig.GEMINI_API_KEY)
         set(v) = prefs.edit().putString("gemini", v.trim()).apply()
     /** Last Gemini model that answered (skips the model search next time). */
     var geminiModel: String
         get() = prefs.getString("geminiModel", "") ?: ""
         set(v) = prefs.edit().putString("geminiModel", v).apply()
 
-    /** The façade reader to use: the free Gemini tier first, Claude if that's the only key. */
+    /** The façade reader to use: a developer's own key (debug), else the backend. */
     fun reader(): FacadeReader? = when {
         !useAi || !aiNoticeSeen -> null
         geminiKey.isNotBlank() -> GeminiFacadeAnalyzer(geminiKey, this)
-        anthropicKey.isNotBlank() -> FacadeAnalyzer(anthropicKey)
-        else -> null
+        anthropicKey.isNotBlank() -> Variant.claude(anthropicKey) ?: backend?.Reader()
+        else -> backend?.Reader()
     }
+
+    /** Property record: a developer's own RentCast key, else the backend (which keeps the key). */
+    suspend fun propertyRecord(address: String): PropertyRecord? =
+        if (rentcastKey.isNotBlank()) RentCast.lookup(address, rentcastKey) else backend?.record(address)
 
     /** Anonymous usage stats (GA4). No addresses, locations or photos are ever sent. */
     var usageStats: Boolean
@@ -44,8 +56,12 @@ class Settings(private val context: Context) {
     var aiNoticeSeen: Boolean
         get() = prefs.getBoolean("aiNotice", false)
         set(v) = prefs.edit().putBoolean("aiNotice", v).apply()
-    val hasAiKey: Boolean get() = geminiKey.isNotBlank() || anthropicKey.isNotBlank()
-    val aiProvider: String get() = if (geminiKey.isNotBlank()) "Google Gemini" else "Anthropic Claude"
+    val hasAiKey: Boolean get() = geminiKey.isNotBlank() || anthropicKey.isNotBlank() || backend != null
+    val aiProvider: String get() = when {
+        geminiKey.isNotBlank() -> "Google Gemini"
+        anthropicKey.isNotBlank() -> "Anthropic Claude"
+        else -> "TwinkleTrim's AI service (Google Gemini or Anthropic Claude)"
+    }
 
     var useAi: Boolean
         get() = prefs.getBoolean("useAi", true)
@@ -56,18 +72,8 @@ class Settings(private val context: Context) {
         set(v) = prefs.edit().putString("recent", v.take(8).joinToString("\n")).apply()
 
     /** Houses the user picked by hand, remembered per address. */
-    fun fix(address: String): HomeFix? = prefs.getString("fix:" + address.trim().lowercase(), null)?.let { s ->
-        runCatching {
-            val parts = s.split("|"); val poly = parts[0]; val st = parts.getOrNull(1)
-            val tags = parts.getOrNull(2)?.split(";")
-            fun ll(t: String) = t.split(",").let { LatLng(it[0].toDouble(), it[1].toDouble()) }
-            HomeFix(poly.split(";").map(::ll), st?.takeIf { it.isNotBlank() }?.let(::ll),
-                tags?.getOrNull(0)?.toIntOrNull(), tags?.getOrNull(1)?.toDoubleOrNull(), tags?.getOrNull(2)?.ifBlank { null }, tags?.getOrNull(3)?.ifBlank { null })
-        }.getOrNull()
-    }
-    fun saveFix(address: String, f: HomeFix) = prefs.edit().putString("fix:" + address.trim().lowercase(),
-        f.outline.joinToString(";") { "${it.lat},${it.lng}" } + "|" + (f.street?.let { "${it.lat},${it.lng}" } ?: "") +
-            "|" + listOf(f.levels?.toString() ?: "", f.heightM?.toString() ?: "", f.type ?: "", f.roof ?: "").joinToString(";")).apply()
+    fun fix(address: String): HomeFix? = prefs.getString("fix:" + address.trim().lowercase(), null)?.let(HomeFix::decode)
+    fun saveFix(address: String, f: HomeFix) = prefs.edit().putString("fix:" + address.trim().lowercase(), HomeFix.encode(f)).apply()
 
     /** Story count the user set by hand (tapping the house label), remembered per address. */
     fun stories(address: String): Int? = prefs.getInt("stories:" + address.trim().lowercase(), 0).takeIf { it > 0 }

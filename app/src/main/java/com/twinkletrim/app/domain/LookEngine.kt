@@ -14,8 +14,8 @@ data class RankedLook(val look: DecorLook, val score: Double, val reasons: List<
 object LookEngine {
 
     /** Rank looks for a house by architecture fit, body-color contrast and practicality. */
-    fun rank(looks: List<DecorLook>, profile: HouseProfile, m: Measured): List<RankedLook> =
-        looks.map { look ->
+    fun rank(looks: List<DecorLook>, profile: HouseProfile, m: Measured, holiday: String = "christmas"): List<RankedLook> =
+        looks.filter { it.holiday == holiday }.map { look ->
             var s = 0.0
             val why = mutableListOf<String>()
             if (profile.architecture.name in look.architectures) { s += 3.0; why += profile.architecture.label }
@@ -28,10 +28,13 @@ object LookEngine {
             RankedLook(look, s, why)
         }.sortedByDescending { it.score }
 
-    fun estimate(repo: CatalogRepository, look: DecorLook, m: Measured): Estimate {
+    fun estimate(repo: CatalogRepository, look: DecorLook, m: Measured): Estimate = estimate(repo::item, look, m)
+
+    /** Bill of materials for [look] on a house measured as [m]; [item] looks items up by id. */
+    fun estimate(item: (String) -> com.twinkletrim.app.data.DecorItem?, look: DecorLook, m: Measured): Estimate {
         val lines = mutableListOf<BomLine>()
         for (layer in look.layers) {
-            val item = repo.item(layer.itemId) ?: continue
+            val item = item(layer.itemId) ?: continue
             val prim = item.render.primitive
             val linear = item.coverageFt > 0.0
             var lengthFt: Double? = null
@@ -78,7 +81,7 @@ object LookEngine {
             } else lines += BomLine(item, qty, lengthFt, qty * item.priceUsd, layer.surface.lowercase())
         }
         val litZones = lines.count { it.item.watts > 0.0 && it.item.category != "ACCESSORY" }
-        repo.item("ext_cord")?.let { cord ->
+        item("ext_cord")?.let { cord ->
             val q = max(1, ceil(litZones / 4.0).toInt())
             lines += BomLine(cord, q, null, q * cord.priceUsd, "power")
         }

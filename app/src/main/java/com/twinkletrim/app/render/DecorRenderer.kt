@@ -78,8 +78,9 @@ object DecorRenderer {
     fun draw(ds: DrawScope, rc: RC, layers: List<ResolvedLayer>) {
         // Order: big greenery first, then lights, then bows/ornaments on top.
         val order = listOf("GARLAND", "SWAG", "WREATH", "COLUMN_WRAP", "DOOR_RIBBON", "CURTAIN", "SILHOUETTE", "NET",
+            "WEB", "BAT", "BUNTING",
             "OUTLINE", "STRING", "GLOBE_STRING", "FAIRY", "ROPE", "RGB_CHASE", "ICICLE", "METEOR", "SNOWFLAKE", "STAR",
-            "CANDLE", "SPHERE", "ORNAMENTS", "BOW")
+            "CANDLE", "SPHERE", "ORNAMENTS", "BOW", "PUMPKIN")
         if (rc.night) with(ds) { wash(rc, layers) }
         val sorted = layers.sortedBy { order.indexOf(it.item.render.primitive).let { i -> if (i < 0) 99 else i } }
         for (l in sorted) with(ds) { drawLayer(rc, l) }
@@ -109,7 +110,13 @@ object DecorRenderer {
             "NET" -> g.shrubs.forEachIndexed { i, e -> net(rc, e, colors, spec, i) }
             "CURTAIN" -> g.windows.forEachIndexed { i, wr -> curtain(rc, rc.rect(wr), colors, i) }
             "CANDLE" -> g.windows.forEachIndexed { i, wr -> candle(rc, rc.rect(wr), i) }
-            "SILHOUETTE" -> g.windows.forEachIndexed { i, wr -> if (hash(i, 7) < l.density) silhouette(rc, rc.rect(wr), i) }
+            "SILHOUETTE" -> g.windows.forEachIndexed { i, wr ->
+                if (hash(i, 7) < l.density) { if (spec.pattern == "GHOST") ghost(rc, rc.rect(wr), colors.first(), i) else silhouette(rc, rc.rect(wr), i) }
+            }
+            "PUMPKIN" -> g.doors.firstOrNull()?.let { pumpkins(rc, rc.rect(it), colors) }
+            "BAT" -> g.wallSpots.forEachIndexed { i, p -> bats(rc, rc.o(p), colors.first(), i) }
+            "WEB" -> g.shrubs.forEachIndexed { i, e -> web(rc, e, colors.first(), i) }
+            "BUNTING" -> Surfaces.lines(g, l.surface).forEachIndexed { i, line -> bunting(rc, line.map(rc::o), colors, i) }
             "WREATH" -> wreaths(rc, l, colors)
             "BOW" -> bows(rc, l, colors)
             "GARLAND" -> g.doors.firstOrNull()?.let { doorGarland(rc, rc.rect(it), colors) }
@@ -321,6 +328,98 @@ object DecorRenderer {
         drawRect(Color(0xFFD4AF37), topLeft = Offset(base.x - bw, base.y - bw * 0.6f), size = Size(bw * 2, bw * 0.6f))
         val flick = 0.85f + 0.15f * sin(rc.t * 13f + seed * 2.1f) * sin(rc.t * 7.3f + seed)
         bulb(rc, Offset(base.x, base.y - bh - bw * 0.7f), bw * 0.55f * flick, Color(0xFFFFB347), 1.6f, 1f)
+    }
+
+    /** Backlit ghost cling: a rounded sheet with a wavy hem and two dark eyes. */
+    private fun DrawScope.ghost(rc: RC, r: androidx.compose.ui.geometry.Rect, color: Color, seed: Int) {
+        val cx = r.center.x + sin(rc.t * 0.9f + seed) * r.width * 0.03f
+        val hw = r.width * 0.26f; val top = r.top + r.height * 0.18f; val bot = r.bottom - r.height * 0.14f
+        val p = Path().apply {
+            moveTo(cx - hw, bot); lineTo(cx - hw, top + hw)
+            quadraticTo(cx - hw, top, cx, top); quadraticTo(cx + hw, top, cx + hw, top + hw); lineTo(cx + hw, bot)
+            for (k in 0 until 4) { val x0 = cx + hw - k * hw / 2; quadraticTo(x0 - hw / 4, bot - hw * 0.25f, x0 - hw / 2, bot) }
+            close()
+        }
+        drawPath(p, color.copy(alpha = 0.55f + 0.35f * rc.glow))
+        val ey = top + hw * 0.9f; val er = hw * 0.16f
+        drawCircle(Color(0xFF111111), er, Offset(cx - hw * 0.38f, ey)); drawCircle(Color(0xFF111111), er, Offset(cx + hw * 0.38f, ey))
+    }
+
+    /** Three glowing jack-o'-lanterns grouped at the foot of the front door. */
+    private fun DrawScope.pumpkins(rc: RC, door: androidx.compose.ui.geometry.Rect, colors: List<Color>) {
+        val base = max(rc.ft(0.9f), door.width * 0.22f)
+        val spots = listOf(Offset(door.left - base * 0.9f, door.bottom) to 1f, Offset(door.left - base * 2.2f, door.bottom) to 0.75f,
+            Offset(door.right + base * 1.0f, door.bottom) to 0.9f)
+        val body = Color(0xFFE8731A); val glowC = colors.getOrElse(1) { Color(0xFFFFB347) }
+        spots.forEachIndexed { i, (c0, k) ->
+            val r = base * k; val c = Offset(c0.x, c0.y - r * 0.8f)
+            for (lobe in -1..1) drawOval(if (rc.night) body.copy(red = body.red * 0.75f, green = body.green * 0.6f) else body,
+                Offset(c.x - r * 0.55f + lobe * r * 0.42f, c.y - r * 0.8f), Size(r * 1.1f, r * 1.6f))
+            drawRect(Color(0xFF3D5A1E), Offset(c.x - r * 0.08f, c.y - r * 1.05f), Size(r * 0.16f, r * 0.3f))
+            val flick = 0.8f + 0.2f * sin(rc.t * 11f + i * 2.3f)
+            val face = glowC.copy(alpha = (0.55f + 0.45f * rc.glow) * flick)
+            for (sx in listOf(-1f, 1f)) drawPath(Path().apply {
+                moveTo(c.x + sx * r * 0.32f, c.y - r * 0.32f); lineTo(c.x + sx * r * 0.14f, c.y - r * 0.05f); lineTo(c.x + sx * r * 0.5f, c.y - r * 0.05f); close()
+            }, face)
+            drawPath(Path().apply {
+                moveTo(c.x - r * 0.48f, c.y + r * 0.15f); lineTo(c.x - r * 0.24f, c.y + r * 0.28f); lineTo(c.x, c.y + r * 0.18f)
+                lineTo(c.x + r * 0.24f, c.y + r * 0.28f); lineTo(c.x + r * 0.48f, c.y + r * 0.15f); lineTo(c.x, c.y + r * 0.5f); close()
+            }, face)
+            if (rc.night) bulb(rc, c, r * 0.25f * flick, glowC, 1.2f, 0.5f)
+        }
+    }
+
+    /** A small swarm of bat cut-outs around a blank stretch of wall. */
+    private fun DrawScope.bats(rc: RC, c: Offset, color: Color, seed: Int) {
+        val span = max(rc.ft(0.9f), rc.w * 0.022f)
+        for (k in 0 until 4) {
+            val p = c + Offset((hash(k, seed + 50) - 0.5f) * span * 5f, (hash(k, seed + 51) - 0.5f) * span * 3f)
+            val s = span * (0.6f + 0.5f * hash(k, seed + 52))
+            drawPath(Path().apply {
+                moveTo(p.x - s, p.y - s * 0.35f); quadraticTo(p.x - s * 0.55f, p.y - s * 0.05f, p.x - s * 0.15f, p.y - s * 0.12f)
+                lineTo(p.x, p.y - s * 0.3f); lineTo(p.x + s * 0.15f, p.y - s * 0.12f)
+                quadraticTo(p.x + s * 0.55f, p.y - s * 0.05f, p.x + s, p.y - s * 0.35f)
+                quadraticTo(p.x + s * 0.7f, p.y + s * 0.15f, p.x + s * 0.45f, p.y + s * 0.05f)
+                quadraticTo(p.x + s * 0.2f, p.y + s * 0.3f, p.x, p.y + s * 0.15f)
+                quadraticTo(p.x - s * 0.2f, p.y + s * 0.3f, p.x - s * 0.45f, p.y + s * 0.05f)
+                quadraticTo(p.x - s * 0.7f, p.y + s * 0.15f, p.x - s, p.y - s * 0.35f); close()
+            }, color.copy(alpha = 0.9f))
+        }
+    }
+
+    /** Stretched cobweb over a shrub: radial threads plus sagging rings. */
+    private fun DrawScope.web(rc: RC, e: com.twinkletrim.app.data.Ellipse, color: Color, seed: Int) {
+        val c = Offset(e.cx * rc.w, (e.cy - e.ry * 0.2f) * rc.h); val rx = e.rx * rc.w; val ry = e.ry * rc.h
+        val a = if (rc.night) 0.35f else 0.7f
+        val th = max(0.8f, rc.w * 0.0012f)
+        val spokes = 9
+        val ends = (0 until spokes).map { k -> val ang = k * 2 * PI.toFloat() / spokes + hash(seed, 60); Offset(cos(ang) * rx * 0.95f, sin(ang) * ry * 0.85f) }
+        for (v in ends) drawLine(color.copy(alpha = a), c, c + v, th)
+        for (ring in 1..3) {
+            val f = ring / 3.6f
+            for ((v0, v1) in (ends + ends.first()).zipWithNext()) {
+                val p0 = c + v0 * f; val p1 = c + v1 * f; val m = (p0 + p1) / 2f
+                val sag = (c - m) * 0.12f
+                drawPath(Path().apply { moveTo(p0.x, p0.y); quadraticTo(m.x + sag.x, m.y + sag.y, p1.x, p1.y) }, color.copy(alpha = a), style = Stroke(th))
+            }
+        }
+        drawCircle(Color(0xFF111111), max(2f, rx * 0.06f), c + ends[seed % spokes] * 0.55f)
+    }
+
+    /** Half-round pleated flag fans hung at intervals along a rail or beam. */
+    private fun DrawScope.bunting(rc: RC, pts: List<Offset>, colors: List<Color>, seed: Int) {
+        val R = max(rc.ft(1.5f), rc.w * 0.03f)
+        val red = colors.getOrElse(0) { Color(0xFFC8102E) }; val white = colors.getOrElse(1) { Color.White }; val blue = colors.getOrElse(2) { Color(0xFF0A3161) }
+        val dim = if (rc.night) 0.55f else 1f
+        fun d(c: Color) = Color(c.red * dim, c.green * dim, c.blue * dim)
+        for ((p, _, _) in sample(pts, R * 3.2f, R * 1.6f)) {
+            for (band in 0 until 5) {
+                val rr = R * (1f - band * 0.16f)
+                drawArc(d(if (band == 4) blue else if (band % 2 == 0) red else white), 0f, 180f, true, Offset(p.x - rr, p.y - rr), Size(rr * 2, rr * 2))
+            }
+            for (k in 1 until 6) { val ang = k * PI.toFloat() / 6; drawLine(Color.Black.copy(alpha = 0.12f), p, p + Offset(cos(ang) * R, sin(ang) * R), 1f) }
+            drawCircle(d(white), R * 0.1f, p + Offset(0f, R * 0.18f))
+        }
     }
 
     private fun DrawScope.silhouette(rc: RC, r: androidx.compose.ui.geometry.Rect, seed: Int) {

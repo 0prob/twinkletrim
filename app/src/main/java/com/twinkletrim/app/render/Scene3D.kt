@@ -14,6 +14,7 @@ import com.twinkletrim.app.data.FacadeGeometry
 import com.twinkletrim.app.data.P
 import com.twinkletrim.app.data.Rect
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
@@ -109,24 +110,68 @@ object Scene3D {
         }
     }
 
-    fun drawSnowfall(ds: DrawScope, a: Ambience, t: Float) = with(ds) {
-        if (a == Ambience.DAY) return@with
-        for (i in 0 until 110) {
-            val sp = 0.035f + hashF(i, 9) * 0.05f
-            val y = ((hashF(i, 7) + t * sp) % 1f) * size.height
-            val x = (hashF(i, 8) * size.width + sin(t * 0.8f + i) * 14f + size.width) % size.width
-            drawCircle(Color.White.copy(alpha = 0.25f + 0.45f * hashF(i, 10)), 0.8f + hashF(i, 11) * 2.2f, Offset(x, y))
+    /** The season's ambient effect over the whole frame: falling snow, flitting bats, or fireworks bursts. */
+    fun drawWeather(ds: DrawScope, a: Ambience, t: Float, sky: String) = with(ds) {
+        when (sky) {
+            "SNOW" -> {
+                if (a == Ambience.DAY) return@with
+                for (i in 0 until 110) {
+                    val sp = 0.035f + hashF(i, 9) * 0.05f
+                    val y = ((hashF(i, 7) + t * sp) % 1f) * size.height
+                    val x = (hashF(i, 8) * size.width + sin(t * 0.8f + i) * 14f + size.width) % size.width
+                    drawCircle(Color.White.copy(alpha = 0.25f + 0.45f * hashF(i, 10)), 0.8f + hashF(i, 11) * 2.2f, Offset(x, y))
+                }
+            }
+            "BATS" -> {
+                val c = if (a == Ambience.DAY) Color(0xFF2A2A2A) else Color(0xFF07070C)
+                for (i in 0 until 7) {
+                    val sp = 0.03f + hashF(i, 21) * 0.03f
+                    val x = ((hashF(i, 22) + t * sp) % 1.2f - 0.1f) * size.width
+                    val y = (0.06f + hashF(i, 23) * 0.3f) * size.height + sin(t * 1.7f + i * 2f) * size.height * 0.02f
+                    val span = size.width * (0.018f + hashF(i, 24) * 0.012f)
+                    val flap = sin(t * 9f + i * 1.3f) * span * 0.45f
+                    scratchPath.reset()
+                    scratchPath.moveTo(x - span, y - flap); scratchPath.quadraticTo(x - span * 0.5f, y + span * 0.1f, x, y)
+                    scratchPath.quadraticTo(x + span * 0.5f, y + span * 0.1f, x + span, y - flap)
+                    scratchPath.quadraticTo(x + span * 0.45f, y + span * 0.35f, x, y + span * 0.18f)
+                    scratchPath.quadraticTo(x - span * 0.45f, y + span * 0.35f, x - span, y - flap)
+                    drawPath(scratchPath, c)
+                }
+            }
+            "FIREWORKS" -> {
+                if (a == Ambience.DAY) return@with
+                val palette = listOf(Color(0xFFFF3B3B), Color(0xFFFFFFFF), Color(0xFF4D7BFF), Color(0xFFFFD34D))
+                for (i in 0 until 4) {
+                    val period = 3.2f + hashF(i, 31) * 1.6f
+                    val cycle = floor((t + hashF(i, 32) * period) / period).toInt()
+                    val k = ((t + hashF(i, 32) * period) % period) / period // 0..1 through one burst
+                    if (k > 0.55f) continue
+                    val cx = (0.12f + hashF(cycle * 7 + i, 33) * 0.76f) * size.width
+                    val cy = (0.07f + hashF(cycle * 7 + i, 34) * 0.2f) * size.height
+                    val r = size.width * 0.11f * kotlin.math.sqrt(k / 0.55f)
+                    val col = palette[(cycle + i) % palette.size]
+                    val alpha = (1f - k / 0.55f).coerceIn(0f, 1f)
+                    for (s in 0 until 22) {
+                        val ang = s * 6.283f / 22 + hashF(i, 35)
+                        val p = Offset(cx + cos(ang) * r, cy + sin(ang) * r + k * k * size.height * 0.03f)
+                        drawCircle(col.copy(alpha = alpha), max(1.2f, size.width * 0.0035f), p, blendMode = BlendMode.Plus)
+                        drawCircle(col.copy(alpha = alpha * 0.25f), size.width * 0.01f, p, blendMode = BlendMode.Plus)
+                    }
+                }
+            }
         }
     }
 
     /** Draw ground + house; returns projected decor geometry for this frame. */
-    fun drawHouse(ds: DrawScope, h: House3D, pj: Projector, a: Ambience, t: Float): FacadeGeometry = with(ds) {
-        // ---- ground (snowy lawn), driveway, walk
+    fun drawHouse(ds: DrawScope, h: House3D, pj: Projector, a: Ambience, t: Float, snow: Boolean = true): FacadeGeometry = with(ds) {
+        // ---- ground (snowy lawn or grass), driveway, walk
+        val (far, near) = if (snow) 0xFFE4ECF4.toInt() to 0xFFF7FAFD.toInt() else 0xFF4E7A3A.toInt() to 0xFF5F8F45.toInt()
+        val (lawnFar, lawnNear) = if (snow) 0xFFDCE6F0.toInt() to 0xFFF4F8FC.toInt() else 0xFF557F3C.toInt() to 0xFF6A9A4C.toInt()
         val gz = pj.pos.z - 6f
         val ground = listOf(V3(-h.widthFt * 4, 0f, -h.depthFt * 3), V3(h.widthFt * 4, 0f, -h.depthFt * 3), V3(h.widthFt * 4, 0f, gz), V3(-h.widthFt * 4, 0f, gz))
         val gTop = pj.project(V3(0f, 0f, -h.depthFt * 3)).y
-        drawRect(Brush.verticalGradient(listOf(shade(0xFFE4ECF4.toInt(), 1f, a), shade(0xFFF7FAFD.toInt(), 1f, a)), gTop, size.height), Offset(0f, gTop), Size(size.width, size.height - gTop))
-        poly(this, ground.map(pj::project), Brush.verticalGradient(listOf(shade(0xFFDCE6F0.toInt(), 1f, a), shade(0xFFF4F8FC.toInt(), 1f, a)), gTop, size.height))
+        drawRect(Brush.verticalGradient(listOf(shade(far, 1f, a), shade(near, 1f, a)), gTop, size.height), Offset(0f, gTop), Size(size.width, size.height - gTop))
+        poly(this, ground.map(pj::project), Brush.verticalGradient(listOf(shade(lawnFar, 1f, a), shade(lawnNear, 1f, a)), gTop, size.height))
         // mapped driveways (10 ft wide strips)
         for (d in h.driveways) for ((q0, q1) in d.zipWithNext()) {
             // clip to the near plane: a segment running behind the camera would project inside-out
@@ -153,7 +198,7 @@ object Scene3D {
         // ---- mapped trees behind the house (the rest are drawn after it)
         val houseDepth = pj.depth(V3(0f, 0f, 0f))
         val (treesBack, treesFront) = h.trees.filter { pj.depth(it.base) > 3f }.sortedByDescending { pj.depth(it.base) }.partition { pj.depth(it.base) > houseDepth }
-        treesBack.forEach { tree(this, it, pj, a) }
+        treesBack.forEach { tree(this, it, pj, a, snow) }
 
         // ---- faces, back-to-front, back-face culled
         val vis = h.faces.filter { f -> f.kind == FaceKind.ROOF || pj.facing(f.normal, f.center, -0.02f) }
@@ -185,10 +230,10 @@ object Scene3D {
                 val col = shade(shrubGreens[k % 3], 0.9f + 0.2f * hashF(k, 3), a)
                 drawCircle(col, max(rx, ry) * (0.38f + 0.22f * hashF(k, i + 9)), c + Offset(cos(ang) * rx * 0.55f * d, sin(ang) * ry * 0.45f * d - ry * 0.1f))
             }
-            drawOval(Color.White.copy(alpha = if (a == Ambience.DAY) 0.75f else 0.25f), Offset(c.x - rx * 0.6f, c.y - ry * 0.95f), Size(rx * 1.2f, ry * 0.4f))
+            if (snow) drawOval(Color.White.copy(alpha = if (a == Ambience.DAY) 0.75f else 0.25f), Offset(c.x - rx * 0.6f, c.y - ry * 0.95f), Size(rx * 1.2f, ry * 0.4f))
         }
 
-        treesFront.forEach { tree(this, it, pj, a) }
+        treesFront.forEach { tree(this, it, pj, a, snow) }
 
         // ---- projected decor geometry (normalized)
         val W = size.width; val H = size.height
@@ -213,7 +258,7 @@ object Scene3D {
     }
 
     /** A mapped tree: trunk + crown (cone tiers for conifers, a rounded canopy otherwise), dusted with snow. */
-    private fun tree(ds: DrawScope, tr: Tree3, pj: Projector, a: Ambience) = with(ds) {
+    private fun tree(ds: DrawScope, tr: Tree3, pj: Projector, a: Ambience, snow: Boolean) = with(ds) {
         val b = pj.project(tr.base); val top = pj.project(tr.base + V3(0f, tr.h, 0f))
         val rpx = (pj.project(tr.base + V3(tr.crown / 2, 0f, 0f)) - b).getDistance()
         if (rpx < .5f) return@with
@@ -226,7 +271,7 @@ object Scene3D {
                 val base = pj.project(tr.base + V3(0f, tr.h * y0, 0f)); val apex = if (k == 2) top else pj.project(tr.base + V3(0f, tr.h * min(1f, y1), 0f))
                 scratchPath.reset(); scratchPath.moveTo(base.x - w, base.y); scratchPath.lineTo(base.x + w, base.y); scratchPath.lineTo(apex.x, apex.y); scratchPath.close()
                 drawPath(scratchPath, shade(0xFF1E4A2E.toInt(), .9f + .08f * k, a))
-                drawLine(Color.White.copy(alpha = if (a == Ambience.DAY) .7f else .25f), Offset(base.x - w * .8f, base.y - 1f), Offset(base.x + w * .8f, base.y - 1f), max(1f, rpx * .06f))
+                if (snow) drawLine(Color.White.copy(alpha = if (a == Ambience.DAY) .7f else .25f), Offset(base.x - w * .8f, base.y - 1f), Offset(base.x + w * .8f, base.y - 1f), max(1f, rpx * .06f))
             }
         } else {
             val c = pj.project(tr.base + V3(0f, tr.h * .68f, 0f))
@@ -236,7 +281,7 @@ object Scene3D {
                 drawCircle(shade(0xFF3E5A34.toInt(), .85f + .2f * hashF(k, 79), a), max(rpx, ry) * (.42f + .18f * hashF(k, 80)),
                     c + Offset(cos(ang) * rpx * .5f * d, sin(ang) * ry * .45f * d))
             }
-            drawOval(Color.White.copy(alpha = if (a == Ambience.DAY) .6f else .2f), Offset(c.x - rpx * .55f, c.y - ry * .95f), Size(rpx * 1.1f, ry * .35f))
+            if (snow) drawOval(Color.White.copy(alpha = if (a == Ambience.DAY) .6f else .2f), Offset(c.x - rpx * .55f, c.y - ry * .95f), Size(rpx * 1.1f, ry * .35f))
         }
     }
 

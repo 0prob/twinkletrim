@@ -2,21 +2,10 @@ package com.twinkletrim.app.data
 
 import android.graphics.Bitmap
 import android.util.Base64
-import com.anthropic.client.okhttp.AnthropicOkHttpClient
-import com.anthropic.core.JsonValue
-import com.anthropic.models.messages.Base64ImageSource
-import com.anthropic.models.messages.ContentBlockParam
-import com.anthropic.models.messages.ImageBlockParam
-import com.anthropic.models.messages.JsonOutputFormat
-import com.anthropic.models.messages.MessageCreateParams
-import com.anthropic.models.messages.OutputConfig
-import com.anthropic.models.messages.StopReason
-import com.anthropic.models.messages.TextBlockParam
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import java.io.ByteArrayOutputStream
-import java.time.Duration
 
 @Serializable
 data class Pt(val x: Double, val y: Double)
@@ -52,58 +41,14 @@ data class FacadeAnalysis(
     val notes: String,
 )
 
-/**
- * Claude vision reads the street-facing photo and returns the façade geometry that decorations
- * attach to (roof edges, gable peaks, windows, doors, columns, shrubs) as normalized coordinates.
- */
 /** Any vision model that maps a façade photo (Claude, or the free Gemini tier). */
 interface FacadeReader {
     val name: String
     suspend fun analyze(image: Bitmap, context: String): FacadeAnalysis
 }
 
-class FacadeAnalyzer(private val apiKey: String) : FacadeReader {
-    override val name = "Claude"
-
-    override suspend fun analyze(image: Bitmap, context: String): FacadeAnalysis = withContext(Dispatchers.IO) {
-        val client = AnthropicOkHttpClient.builder().apiKey(apiKey).timeout(Duration.ofMinutes(3)).build()
-        try {
-            val b64 = jpegBase64(image)
-
-            val params = MessageCreateParams.builder()
-                .model("claude-opus-5-5")
-                .maxTokens(16000L)
-                .system(SYSTEM)
-                .outputConfig(
-                    OutputConfig.builder()
-                        .effort(OutputConfig.Effort.MEDIUM)
-                        .format(JsonOutputFormat.builder().schema(
-                            JsonOutputFormat.Schema.builder().putAllAdditionalProperties(
-                                SCHEMA.mapValues { JsonValue.from(it.value) }).build()
-                        ).build())
-                        .build()
-                )
-                .addUserMessageOfContentBlockParams(listOf(
-                    ContentBlockParam.ofImage(ImageBlockParam.builder().source(
-                        Base64ImageSource.builder().data(b64).mediaType(Base64ImageSource.MediaType.IMAGE_JPEG).build()
-                    ).build()),
-                    ContentBlockParam.ofText(TextBlockParam.builder().text(prompt(context)).build()),
-                ))
-                // Server-side refusal fallback (routes a refused request to a fallback model).
-                .putAdditionalHeader("anthropic-beta", "server-side-fallback-2026-07-01")
-                .putAdditionalBodyProperty("fallbacks", JsonValue.from("default"))
-                .build()
-
-            val msg = client.messages().create(params)
-            if (msg.stopReason().orElse(null) == StopReason.REFUSAL) error("The AI declined to analyze this image")
-            val text = msg.content().mapNotNull { it.text().orElse(null)?.text() }.joinToString("")
-            Http.json.decodeFromString(FacadeAnalysis.serializer(), text)
-        } finally {
-            client.close()
-        }
-    }
-
-    companion object {
+/** What every façade reader is asked, and the exact JSON shape the app parses (the backend keeps a copy). */
+object FacadeSpec {
     fun jpegBase64(image: Bitmap): String =
         Base64.encodeToString(ByteArrayOutputStream().also { scaled(image).compress(Bitmap.CompressFormat.JPEG, 88, it) }.toByteArray(), Base64.NO_WRAP)
 
@@ -166,7 +111,6 @@ class FacadeAnalyzer(private val apiKey: String) : FacadeReader {
             "required" to props.keys.toList(), "properties" to props,
         )
     }
-}
 
 fun FacadeAnalysis.toGeometry(aspect: Float): FacadeGeometry {
     fun c(v: Double) = v.toFloat().coerceIn(0f, 1f)

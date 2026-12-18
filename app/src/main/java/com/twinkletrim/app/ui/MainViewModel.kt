@@ -35,9 +35,15 @@ import com.twinkletrim.app.render.House3D
 import com.twinkletrim.app.render.House3DBuilder
 import com.twinkletrim.app.render.ResolvedLayer
 import com.twinkletrim.app.render.hex
+import com.twinkletrim.app.BuildConfig
+import com.twinkletrim.app.data.HolidaySpec
+import com.twinkletrim.app.data.DecorLook
+import com.twinkletrim.app.domain.Holidays
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 enum class ViewMode { MODEL, PHOTO }
 
@@ -59,7 +65,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val repo = CatalogRepository(app)
     private val pipeline = PropertyPipeline(settings)
 
-    var scene by mutableStateOf(demoScene()); private set
+    lateinit var sceneState: androidx.compose.runtime.MutableState<Scene>
+    var scene: Scene
+        get() = sceneState.value
+        private set(v) { if (::sceneState.isInitialized) sceneState.value = v else sceneState = mutableStateOf(v) }
     var isDemo by mutableStateOf(true); private set
     /** Work in progress. Never blocks the UI: the house is shown and refined while this is true. */
     var busy by mutableStateOf(false)
@@ -72,22 +81,89 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var address by mutableStateOf("")
     private var job: Job? = null
 
+    /** The season being decorated for; opens on the one in progress or coming up next. */
+    var holiday by mutableStateOf(Holidays.forDate(LocalDate.now(), repo.catalog().holidays)); private set
+    val holidays: List<HolidaySpec> get() = repo.catalog().holidays
+
+    /**
+     * Run [block] as the one piece of foreground work: cancels whatever was running, and [busy] is
+     * cleared only by the job that is still current (a superseded job must not hide the new one's spinner).
+     */
+    private fun launchJob(block: suspend CoroutineScope.(isCurrent: () -> Boolean) -> Unit) {
+        job?.cancel()
+        lateinit var launched: Job
+        launched = viewModelScope.launch {
+            try {
+                block { job === launched }
+            } catch (e: CancellationException) {
+                throw e
+            } finally {
+                if (job === launched) busy = false
+            }
+        }
+        job = launched
+    }
+
     val aiReady get() = settings.reader() != null
 
     val look get() = scene.looks[lookIndex.coerceIn(0, scene.looks.lastIndex)]
-    val layers: List<ResolvedLayer> get() = resolve(look)
-    val estimate: Estimate get() = LookEngine.estimate(repo, look.look, scene.measured)
+    val layers: List<ResolvedLayer> get() = resolve(effectiveLook)
+    val estimate: Estimate get() = LookEngine.estimate(repo, effectiveLook, scene.measured)
 
-    fun selectLook(i: Int) { lookIndex = i; userPicked = true; scene.looks.getOrNull(i)?.let { Metrics.lookSelected(it.look.id) } }
+    fun selectLook(i: Int) { lookIndex = i; userPicked = true; swaps = emptyMap(); scene.looks.getOrNull(i)?.let { Metrics.lookSelected(it.look.id) } }
+
+    fun nextHoliday() { holidays.takeIf { it.isNotEmpty() }?.let { hs -> selectHoliday(hs[(hs.indexOfFirst { it.id == holiday.id } + 1) % hs.size].id) } }
+
+    fun selectHoliday(id: String) {
+        val h = holidays.firstOrNull { it.id == id } ?: return
+        if (h.id == holiday.id) return
+        holiday = h; rerank(keepLook = false)
+    }
+
+    /** Re-rank the current house's looks (new holiday or catalog), keeping the chosen look when it still exists. */
+    private fun rerank(keepLook: Boolean = true) {
+        val keep = look.look.id.takeIf { keepLook }
+        scene = scene.copy(looks = ranked(scene.profile, scene.measured))
+        lookIndex = keep?.let { id -> scene.looks.indexOfFirst { it.look.id == id }.takeIf { it >= 0 } } ?: 0
+        swaps = emptyMap()
+    }
+
+    private fun ranked(p: HouseProfile, m: Measured): List<RankedLook> {
+        val r = LookEngine.rank(repo.catalog().looks, p, m, holiday.id)
+        if (!p.showcase) return r
+        val star = SHOWCASE[holiday.id]
+        return r.sortedByDescending { it.look.id == star }
+    }
+
+    /** Layer index → replacement item id: "mix my own look". Cleared when the look changes. */
+    var swaps by mutableStateOf(emptyMap<Int, String>()); private set
+
+    /** The look as it will be bought and drawn: the chosen look with the person's swaps applied. */
+    val effectiveLook: DecorLook get() = look.look.let { l ->
+        if (swaps.isEmpty()) l else l.copy(layers = l.layers.mapIndexed { i, ly -> swaps[i]?.let { ly.copy(itemId = it, colorsOverride = null) } ?: ly })
+    }
+
+    /** Items that can stand in for layer [i]: same drawing primitive family, same holiday's look items or shared. */
+    fun alternatives(i: Int): List<com.twinkletrim.app.data.DecorItem> {
+        val layer = look.look.layers.getOrNull(i) ?: return emptyList()
+        val cur = repo.item(layer.itemId) ?: return emptyList()
+        val family = FAMILIES.firstOrNull { cur.render.primitive in it } ?: setOf(cur.render.primitive)
+        val seasonal = repo.catalog().looks.filter { it.holiday == holiday.id }.flatMap { l -> l.layers.map { it.itemId } }.toSet()
+        val used = repo.catalog().looks.flatMap { l -> l.layers.map { it.itemId } }.toSet()
+        return repo.catalog().items.filter { it.render.primitive in family && (it.id in seasonal || it.id !in used) }
+    }
+
+    fun swapLayer(i: Int, itemId: String?) {
+        val original = look.look.layers.getOrNull(i)?.itemId ?: return
+        swaps = if (itemId == null || itemId == original) swaps - i else swaps + (i to itemId)
+    }
     fun cycleAmbience() { ambience = Ambience.entries[(ambience.ordinal + 1) % Ambience.entries.size] }
     fun toggleView() { if (scene.photoGeometry != null) viewMode = if (viewMode == ViewMode.MODEL) ViewMode.PHOTO else ViewMode.MODEL }
 
     fun search(addr: String = address, at: LatLng? = null, pick: HomeFix? = null) {
         val a = addr.trim(); if (a.length < 5) return
         address = a
-        job?.cancel()
-        lateinit var launched: Job
-        launched = viewModelScope.launch {
+        launchJob {
             busy = true; error = null; steps = emptySet(); userPicked = false
             var first = true
             try {
@@ -98,18 +174,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 throw e
             } catch (t: Throwable) {
                 if (first) error = t.message ?: "Couldn't find that address"
-            } finally {
-                if (job === launched) busy = false
             }
         }
-        job = launched
     }
 
     /** Swap in a refined house without disturbing the user: keep their chosen look, view and camera. */
     private fun show(r: PropertyResult, first: Boolean) {
         val keep = if (!first && userPicked) look.look.id else null
         scene = buildScene(r.profile, r.photo, r.photoGeometry, r.satellite).copy(candidates = r.candidates, ambiguous = r.ambiguous, street = r.street)
-        lookIndex = keep?.let { id -> scene.looks.indexOfFirst { it.look.id == id }.takeIf { it >= 0 } } ?: 0
+        val wanted = keep ?: pendingLook
+        lookIndex = wanted?.let { id -> scene.looks.indexOfFirst { it.look.id == id }.takeIf { it >= 0 } } ?: 0
+        if (first && pendingLook != null) { userPicked = scene.looks.any { it.look.id == pendingLook }; pendingLook = null }
+        if (keep == null) swaps = emptyMap()
         if (first) {
             isDemo = false; viewMode = ViewMode.MODEL
             Metrics.houseBuilt(if (r.profile.kind == BuildingKind.HOUSE) "house" else "large", r.profile.sources.size)
@@ -119,9 +195,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Something shared from Google Maps etc.: exact coordinates when available, else the address text. */
     fun openShared(raw: String) {
-        job?.cancel()
-        lateinit var launched: Job
-        launched = viewModelScope.launch {
+        launchJob { current ->
             busy = true; steps = setOf(Step.LOCATE); error = null
             val t = try {
                 SharedLink.parse(raw)
@@ -130,20 +204,22 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             } catch (_: Throwable) {
                 null
             }
-            if (job !== launched) return@launch
+            if (!current()) return@launchJob
+            t?.look?.let { pendingLook = it }
+            t?.holiday?.let { selectHoliday(it) }
             when {
-                t == null -> { busy = false; error = "Couldn't read that link" }
+                t == null -> error = "Couldn't read that link"
                 t.at != null -> locate(t.at, t.address?.takeIf { SharedLink.looksLikeAddress(it) })
-                else -> { busy = false; search(t.address!!) }
+                else -> search(t.address!!)
             }
         }
-        job = launched
     }
 
+    /** A look named by a shared link: selected once the house it was shared for is built. */
+    private var pendingLook: String? = null
+
     fun locate(p: LatLng, label: String? = null) {
-        job?.cancel()
-        lateinit var launched: Job
-        launched = viewModelScope.launch {
+        launchJob { current ->
             busy = true; steps = setOf(Step.LOCATE)
             val a = label ?: try {
                 ReverseGeocoder.address(p, settings.googleKey)
@@ -152,18 +228,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             } catch (_: Throwable) {
                 null
             }
-            if (job !== launched) return@launch
+            if (!current()) return@launchJob
             // Build at the exact fix; the reverse-geocoded address is only the label.
             search(a ?: "%.5f, %.5f".format(p.lat, p.lng), at = p)
         }
-        job = launched
     }
 
     fun usePhoto(b: Bitmap) {
-        if (!aiReady) { error = "Add a free Gemini key in settings to map your own photo"; return }
-        job?.cancel()
-        lateinit var launched: Job
-        launched = viewModelScope.launch {
+        if (!aiReady) { error = if (settings.byoKeys) "Add a free Gemini key in settings to map your own photo" else "Photo reading isn't available right now"; return }
+        launchJob {
             busy = true; steps = setOf(Step.AI)
             try {
                 val (p, g) = pipeline.analyzePhoto(b, scene.profile)
@@ -173,11 +246,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 throw e
             } catch (t: Throwable) {
                 error = t.message
-            } finally {
-                if (job === launched) busy = false
             }
         }
-        job = launched
     }
 
     /** "That's my house": rebuild on the tapped building and remember it for this address. */
@@ -227,12 +297,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Picked straight off the map: label it by reverse geocoding, then build on exactly that building. */
     fun pickFromMap(b: OsmBuilding?, at: LatLng) {
-        job?.cancel()
-        job = viewModelScope.launch {
+        launchJob { current ->
             busy = true; steps = setOf(Step.LOCATE); error = null
             val target = b?.let { Geo.centroid(it.outline) } ?: at
             val label = runCatching { ReverseGeocoder.address(target, settings.googleKey) }.getOrNull() ?: "%.5f, %.5f".format(target.lat, target.lng)
-            busy = false
+            if (!current()) return@launchJob
             if (b != null) {
                 val f = HomeFix(b.outline, null, b.levels, b.heightM, b.buildingType, b.roofShape)
                 settings.saveFix(label, f); search(label, pick = f)
@@ -244,12 +313,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun mapStart(): Pair<LatLng, Double>? = (scene.profile.location?.takeIf { !isDemo } ?: lastLoc)?.let { it to 18.5 }
     private var lastLoc: LatLng? = null
 
-    fun home() { job?.cancel(); busy = false; scene = demoScene(); isDemo = true; lookIndex = 0; viewMode = ViewMode.MODEL }
+    fun home() { job?.cancel(); busy = false; scene = demoScene(); isDemo = true; lookIndex = 0; swaps = emptyMap(); viewMode = ViewMode.MODEL }
 
     private fun buildScene(p: HouseProfile, photo: Bitmap?, g: FacadeGeometry?, sat: SatelliteImage?): Scene {
         val house = House3DBuilder.build(p)
         val m = Measured.of(house)
-        return Scene(p, house, m, LookEngine.rank(repo.catalog().looks, p, m), photo, g, sat)
+        return Scene(p, house, m, ranked(p, m), photo, g, sat)
     }
 
     private fun demoScene(): Scene = buildScene(
@@ -257,11 +326,35 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             architecture = Architecture.FARMHOUSE, bodyColor = 0xFFF2EFE8.toInt(), trimColor = 0xFFFFFFFF.toInt(), hasPorch = true, hasGarage = false,
             styleKnown = true, showcase = true),
         null, null, null,
-    ).let { s -> s.copy(looks = s.looks.sortedByDescending { it.look.id == "victorian_grandeur" }) }
+    )
 
-    private fun resolve(r: RankedLook): List<ResolvedLayer> = r.look.layers.mapNotNull { l ->
+    private fun resolve(look: DecorLook): List<ResolvedLayer> = look.layers.mapNotNull { l ->
         val item = repo.item(l.itemId) ?: return@mapNotNull null
         if (item.render.primitive == "NONE") return@mapNotNull null
         ResolvedLayer(item, l.surface, l.density, (l.colorsOverride ?: item.colors).map(::hex))
+    }
+
+    init {
+        scene = demoScene()
+        // The catalog can be updated without a release; a newer one re-ranks the looks in place.
+        viewModelScope.launch {
+            if (repo.refresh(BuildConfig.BACKEND_URL)) {
+                holiday = holidays.firstOrNull { it.id == holiday.id } ?: Holidays.forDate(LocalDate.now(), holidays)
+                rerank()
+            }
+        }
+        // "My house": reopen the last house looked at instead of the demo.
+        settings.recent.firstOrNull()?.let { search(it) }
+    }
+
+    companion object {
+        /** The look the demo farmhouse opens on, per holiday. */
+        private val SHOWCASE = mapOf("christmas" to "victorian_grandeur", "halloween" to "ghostly_manor", "july4" to "porch_americana")
+        /** Primitives that hang the same way and can replace one another in a layer. */
+        private val FAMILIES = listOf(
+            setOf("STRING", "RGB_CHASE", "FAIRY", "ROPE", "GLOBE_STRING", "OUTLINE"),
+            setOf("ICICLE", "METEOR"), setOf("NET", "WEB"), setOf("SILHOUETTE", "CURTAIN", "CANDLE"),
+            setOf("STAR", "SNOWFLAKE"), setOf("WREATH"), setOf("GARLAND", "SWAG", "BUNTING"),
+        )
     }
 }

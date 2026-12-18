@@ -259,7 +259,24 @@ data class OsmBuilding(
 )
 
 /** A house the user picked by hand (remembered per address). */
-data class HomeFix(val outline: List<LatLng>, val street: LatLng?, val levels: Int? = null, val heightM: Double? = null, val type: String? = null, val roof: String? = null)
+/** The building a person said is theirs, remembered per address. */
+@kotlinx.serialization.Serializable
+data class HomeFix(val outline: List<LatLng>, val street: LatLng?, val levels: Int? = null, val heightM: Double? = null, val type: String? = null, val roof: String? = null) {
+    companion object {
+        private val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+        fun encode(f: HomeFix): String = json.encodeToString(serializer(), f)
+
+        /** JSON, or the pre-JSON "lat,lng;…|lat,lng|levels;height;type;roof" form saved by older versions. */
+        fun decode(s: String): HomeFix? = runCatching {
+            if (s.trimStart().startsWith("{")) return@runCatching json.decodeFromString(serializer(), s)
+            val parts = s.split("|"); val poly = parts[0]; val st = parts.getOrNull(1)
+            val tags = parts.getOrNull(2)?.split(";")
+            fun ll(t: String) = t.split(",").let { LatLng(it[0].toDouble(), it[1].toDouble()) }
+            HomeFix(poly.split(";").map(::ll), st?.takeIf { it.isNotBlank() }?.let(::ll),
+                tags?.getOrNull(0)?.toIntOrNull(), tags?.getOrNull(1)?.toDoubleOrNull(), tags?.getOrNull(2)?.ifBlank { null }, tags?.getOrNull(3)?.ifBlank { null })
+        }.getOrNull()?.takeIf { it.outline.isNotEmpty() }
+    }
+}
 
 data class OsmResult(
     val building: OsmBuilding?, val nearestStreetPoint: LatLng?, val streetName: String?,

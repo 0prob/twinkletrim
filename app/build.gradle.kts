@@ -33,13 +33,21 @@ android {
         buildConfigField("String", "GOOGLE_MAPS_API_KEY", "\"\"")
         buildConfigField("String", "ANTHROPIC_API_KEY", "\"\"")
         buildConfigField("String", "RENTCAST_API_KEY", "\"\"")
-        buildConfigField("String", "MAPILLARY_TOKEN", "\"\"")
+        // Mapillary client tokens are meant to ship in apps (read-only, rate-limited per app).
+        buildConfigField("String", "MAPILLARY_TOKEN", pub("MAPILLARY_CLIENT_TOKEN"))
         buildConfigField("String", "GEMINI_API_KEY", "\"\"")
         // Revenue: Amazon Associates tracking ID, and per-retailer link wrappers
         // ("Walmart=https://goto.walmart.com/c/A/B/C?u={url}&subId1={sub}|Home Depot=...").
         buildConfigField("String", "AMAZON_ASSOCIATE_TAG", pub("AMAZON_ASSOCIATE_TAG"))
         buildConfigField("String", "AFFILIATE_TEMPLATES", pub("AFFILIATE_TEMPLATES"))
         buildConfigField("String", "PRIVACY_POLICY_URL", pub("PRIVACY_POLICY_URL")) // e.g. https://twinkletrim.app/privacy
+        // TwinkleTrim backend (backend/): photo reading, property records and the live decor catalog.
+        // Empty = no backend; the app then uses the bundled catalog and the debug-only BYO keys.
+        buildConfigField("String", "BACKEND_URL", pub("BACKEND_URL")) // e.g. https://api.twinkletrim.app
+        // Host of the https share links (/h?...). Empty = share text only, no link.
+        buildConfigField("String", "SHARE_HOST", pub("SHARE_HOST")) // e.g. twinkletrim.app
+        // A blank host would make the link filter match every https URL, so it falls back to a host that never resolves.
+        manifestPlaceholders["shareHost"] = localProps.getProperty("SHARE_HOST")?.takeIf { it.isNotBlank() } ?: "share.twinkletrim.invalid"
     }
     val uploadProps = rootProject.file("keystore.properties").takeIf { it.exists() }?.let { f -> Properties().apply { f.inputStream().use { load(it) } } }
     if (uploadProps != null) signingConfigs.create("upload") {
@@ -61,7 +69,10 @@ android {
             buildConfigField("String", "GEMINI_API_KEY", key("GEMINI_API_KEY"))
         }
         release {
-            isMinifyEnabled = false // R8 off for now: anthropic-java/Jackson need keep rules before shrinking is safe
+            // The Claude SDK (and its Jackson) is debug-only now, so release can shrink safely.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Upload key from keystore.properties (never committed). Without it the release is left unsigned,
             // never debug-signed: Play rejects debug-signed bundles.
             signingConfigs.findByName("upload")?.let { signingConfig = it }
@@ -104,10 +115,13 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
-    implementation("com.anthropic:anthropic-java:3.13.0")
+    // Claude via the SDK only in debug builds (developer's own key); release reads photos through backend/.
+    debugImplementation("com.anthropic:anthropic-java:3.13.0")
     // Measurement & attribution (Google Play services)
     implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
     implementation("com.google.firebase:firebase-analytics")
+    implementation("com.google.firebase:firebase-appcheck-playintegrity")
+    debugImplementation("com.google.firebase:firebase-appcheck-debug")
     implementation("com.android.installreferrer:installreferrer:2.2")
     implementation("com.google.android.play:review-ktx:2.0.2")
     implementation("com.mikepenz:aboutlibraries-compose-m3:15.3.0")

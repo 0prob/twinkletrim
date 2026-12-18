@@ -5,7 +5,6 @@ import android.graphics.Color
 import com.twinkletrim.app.data.Architecture
 import com.twinkletrim.app.data.ColorFamily
 import com.twinkletrim.app.data.FacadeAnalysis
-import com.twinkletrim.app.data.FacadeAnalyzer
 import com.twinkletrim.app.data.FacadeGeometry
 import com.twinkletrim.app.data.Geo
 import com.twinkletrim.app.data.Geocoded
@@ -88,7 +87,7 @@ class PropertyPipeline(private val settings: Settings) {
         val osmJob = async { capped(12_000) { Overpass.lookup(loc, if (fix != null) null else num, streetHint = label) } }
         val fixed = fix?.let { OsmResult(OsmBuilding(it.outline, it.levels, it.roof, null, it.heightM, it.type), it.street, null) }
         val solarJob = async { capped(10_000) { Solar.roof(loc, gKey) } }
-        val recJob = async { capped(10_000) { RentCast.lookup(label, settings.rentcastKey) } }
+        val recJob = async { capped(10_000) { settings.propertyRecord(label) } }
         val panoJob = async { capped(8_000) { StreetView.pano(loc, gKey) } }
         val ovJob = async { capped(15_000) { Overture.building(loc) } } // warms the tile; re-matched to the footprint below
 
@@ -241,7 +240,7 @@ class PropertyPipeline(private val settings: Settings) {
 
     /** User-supplied photo: AI maps it (needs a key). */
     suspend fun analyzePhoto(photo: Bitmap, profile: HouseProfile): Pair<HouseProfile, FacadeGeometry?> {
-        val reader = settings.reader() ?: error("Add a free Gemini key in settings")
+        val reader = settings.reader() ?: error(if (settings.byoKeys) "Add a free Gemini key in settings" else "Photo reading isn't available right now")
         val a = reader.analyze(photo, contextLine(profile))
         if (!a.houseVisible) error("Couldn't see the house in that photo — try one taken from the street")
         return applyAnalysis(profile, a, reader.name) to a.toGeometry(photo.width.toFloat() / photo.height)

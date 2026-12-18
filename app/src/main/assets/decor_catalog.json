@@ -1,7 +1,7 @@
 {
-  "version": 3,
-  "updated": "2026-11-24",
-  "notes": "US planning estimates in USD, not live quotes. Retailer search sources checked 2026-11-24; final price, stock, shipping, and Amazon delivery eligibility depend on variant and destination ZIP. Tap a BOM line to compare Amazon, Home Depot, Lowe's, Walmart, Google Shopping, and (for commercial roofline systems) specialist bulk suppliers. For a long C9 roofline, a one-store commercial order can reduce per-foot cost: Commercial Grade Christmas Lights lists 1,000 ft socket wire at $275, 500 LED bulbs from $319, and 500 ridge clips at $199 (~$1.31/ft at 12-in spacing, before plugs, tax, shipping, and waste); Grants Outdoor lists comparable wire at $309 and 500-bulb cases at $399 (~$1.11/ft for wire + bulbs before clips/plugs/shipping). That is ~$0.20/ft less for wire + bulbs at Commercial Grade Christmas Lights, while adding its listed clip price puts the complete component set ~$0.46/ft above the prior $0.85/ft estimate. Compare exact bulb spacing, ratings, and package contents before ordering.",
+  "version": 4,
+  "updated": "2026-12-17",
+  "notes": "US planning estimates in USD, not live quotes. Retailer search sources checked 2026-11-24; final price, stock, shipping, and Amazon delivery eligibility depend on variant and destination ZIP. Tap a BOM line to compare Amazon, Home Depot, Lowe's, Walmart, Google Shopping, and (for commercial roofline systems) specialist bulk suppliers. For a long C9 roofline, a one-store commercial order can reduce per-foot cost: Commercial Grade Christmas Lights lists 1,000 ft socket wire at $275, 500 LED bulbs from $319, and 500 ridge clips at $199 (~$1.31/ft at 12-in spacing, before plugs, tax, shipping, and waste); Grants Outdoor lists comparable wire at $309 and 500-bulb cases at $399 (~$1.11/ft for wire + bulbs before clips/plugs/shipping). That is ~$0.20/ft less for wire + bulbs at Commercial Grade Christmas Lights, while adding its listed clip price puts the complete component set ~$0.46/ft above the prior $0.85/ft estimate. Compare exact bulb spacing, ratings, and package contents before ordering. Halloween and Fourth of July items (added 2026-12-17) carry planning prices that have not yet been checked against retailer listings; verify them before relying on totals.",
   "items": [
     {
       "id": "c9_ww_strand",
@@ -1675,6 +1675,713 @@
       ]
     },
     {
+      "id": "c9_orange_strand",
+      "name": "C9 LED Bulbs – Orange (25 ft / 25 bulbs)",
+      "category": "ROOFLINE",
+      "description": "Big faceted orange C9s on 12-inch spacing: the pumpkin-glow roofline that reads from the street.",
+      "whyBuy": "Same clips and spacing as a Christmas C9 run, so one install can swap bulbs between seasons.",
+      "priceUsd": 22.0,
+      "unit": "strand",
+      "coverageFt": 25.0,
+      "watts": 2.5,
+      "lifespanSeasons": 8,
+      "mount": "All-in-one gutter/shingle clips (1 per bulb)",
+      "searchQuery": "C9 LED orange halloween lights 25 ft outdoor",
+      "render": {
+        "primitive": "STRING",
+        "spacing": 1.0,
+        "bulbSize": 1.0,
+        "glow": 1.0
+      },
+      "colors": [
+        "#FF7A1A"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=C9+LED+orange+halloween+lights+25+ft+outdoor",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/C9%20LED%20orange%20halloween%20lights%2025%20ft%20outdoor"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=C9+LED+orange+halloween+lights+25+ft+outdoor"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=C9+LED+orange+halloween+lights+25+ft+outdoor"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=C9+LED+orange+halloween+lights+25+ft+outdoor"
+        }
+      ]
+    },
+    {
+      "id": "c9_purple_orange",
+      "name": "C9 LED Bulbs – Purple & Orange (25 ft)",
+      "category": "ROOFLINE",
+      "description": "Alternating purple and orange C9s for a classic haunted-house outline.",
+      "whyBuy": "Two-color strands read as 'Halloween' at a glance without any props.",
+      "priceUsd": 23.0,
+      "unit": "strand",
+      "coverageFt": 25.0,
+      "watts": 2.5,
+      "lifespanSeasons": 8,
+      "mount": "All-in-one gutter/shingle clips (1 per bulb)",
+      "searchQuery": "C9 LED purple orange halloween lights 25 ft outdoor",
+      "render": {
+        "primitive": "STRING",
+        "spacing": 1.0,
+        "bulbSize": 1.0,
+        "glow": 1.0
+      },
+      "colors": [
+        "#9B30FF",
+        "#FF7A1A"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=C9+LED+purple+orange+halloween+lights+25+ft+outdoor",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/C9%20LED%20purple%20orange%20halloween%20lights%2025%20ft%20outdoor"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=C9+LED+purple+orange+halloween+lights+25+ft+outdoor"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=C9+LED+purple+orange+halloween+lights+25+ft+outdoor"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=C9+LED+purple+orange+halloween+lights+25+ft+outdoor"
+        }
+      ]
+    },
+    {
+      "id": "mini_purple",
+      "name": "Mini LED String – Purple (100 ct / 23 ft)",
+      "category": "ACCENT",
+      "description": "Fine purple mini lights to outline windows and the front door.",
+      "whyBuy": "Cheap, low-wattage way to make every window glow eerie purple.",
+      "priceUsd": 14.0,
+      "unit": "strand",
+      "coverageFt": 23.0,
+      "watts": 5.0,
+      "lifespanSeasons": 5,
+      "mount": "Adhesive light clips around window trim",
+      "searchQuery": "purple LED mini lights 100 count outdoor halloween",
+      "render": {
+        "primitive": "OUTLINE",
+        "spacing": 0.5,
+        "bulbSize": 0.6,
+        "glow": 0.9
+      },
+      "colors": [
+        "#9B30FF"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=purple+LED+mini+lights+100+count+outdoor+halloween",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/purple%20LED%20mini%20lights%20100%20count%20outdoor%20halloween"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=purple+LED+mini+lights+100+count+outdoor+halloween"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=purple+LED+mini+lights+100+count+outdoor+halloween"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=purple+LED+mini+lights+100+count+outdoor+halloween"
+        }
+      ]
+    },
+    {
+      "id": "icicle_purple_green",
+      "name": "LED Icicle Lights – Purple & Green (22 ft)",
+      "category": "ICICLE",
+      "description": "Twinkling purple and slime-green drops hung along the gutters.",
+      "whyBuy": "Icicle drops fill the eave line the way a C9 run can't — dramatic from the curb.",
+      "priceUsd": 27.0,
+      "unit": "strand",
+      "coverageFt": 22.0,
+      "watts": 18.0,
+      "lifespanSeasons": 6,
+      "mount": "Gutter clips",
+      "searchQuery": "purple green LED icicle lights halloween outdoor",
+      "render": {
+        "primitive": "ICICLE",
+        "spacing": 1.0,
+        "bulbSize": 0.7,
+        "glow": 1.0,
+        "twinkle": true
+      },
+      "colors": [
+        "#9B30FF",
+        "#39FF14"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=purple+green+LED+icicle+lights+halloween+outdoor",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/purple%20green%20LED%20icicle%20lights%20halloween%20outdoor"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=purple+green+LED+icicle+lights+halloween+outdoor"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=purple+green+LED+icicle+lights+halloween+outdoor"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=purple+green+LED+icicle+lights+halloween+outdoor"
+        }
+      ]
+    },
+    {
+      "id": "net_orange",
+      "name": "LED Net Lights – Orange (4 × 6 ft)",
+      "category": "SHRUB",
+      "description": "Orange net draped over each front bush.",
+      "whyBuy": "Covers a shrub in seconds with even spacing.",
+      "priceUsd": 15.0,
+      "unit": "net",
+      "coverageFt": 6.0,
+      "watts": 8.0,
+      "lifespanSeasons": 5,
+      "mount": "Drape over shrub",
+      "searchQuery": "orange LED net lights 4x6 halloween outdoor",
+      "render": {
+        "primitive": "NET",
+        "spacing": 1.0,
+        "bulbSize": 0.7,
+        "glow": 1.0
+      },
+      "colors": [
+        "#FF7A1A"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=orange+LED+net+lights+4x6+halloween+outdoor",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/orange%20LED%20net%20lights%204x6%20halloween%20outdoor"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=orange+LED+net+lights+4x6+halloween+outdoor"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=orange+LED+net+lights+4x6+halloween+outdoor"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=orange+LED+net+lights+4x6+halloween+outdoor"
+        }
+      ]
+    },
+    {
+      "id": "web_stretch",
+      "name": "Stretchable Spider Web with Spiders",
+      "category": "SHRUB",
+      "description": "Stretch cobweb pulled thin over the bushes, with plastic spiders.",
+      "whyBuy": "The cheapest prop that instantly reads as Halloween — reusable for years if stored dry.",
+      "priceUsd": 9.0,
+      "unit": "pack",
+      "coverageFt": 0.0,
+      "watts": 0.0,
+      "lifespanSeasons": 3,
+      "mount": "Stretch over shrub",
+      "searchQuery": "stretchable spider web outdoor halloween with spiders",
+      "render": {
+        "primitive": "WEB",
+        "spacing": 1.0,
+        "bulbSize": 1.0,
+        "glow": 0.0
+      },
+      "colors": [
+        "#EDEDED"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=stretchable+spider+web+outdoor+halloween+with+spiders",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/stretchable%20spider%20web%20outdoor%20halloween%20with%20spiders"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=stretchable+spider+web+outdoor+halloween+with+spiders"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=stretchable+spider+web+outdoor+halloween+with+spiders"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=stretchable+spider+web+outdoor+halloween+with+spiders"
+        }
+      ]
+    },
+    {
+      "id": "pumpkin_lanterns",
+      "name": "LED Jack-o'-Lanterns – Set of 3",
+      "category": "PUMPKIN",
+      "description": "Three flickering jack-o'-lanterns grouped beside the front door.",
+      "whyBuy": "No carving, no candles: they last every year and are safe on a wooden porch.",
+      "priceUsd": 30.0,
+      "unit": "set",
+      "coverageFt": 0.0,
+      "watts": 1.5,
+      "lifespanSeasons": 6,
+      "mount": "Set on step or porch",
+      "searchQuery": "LED light up jack o lantern pumpkins set of 3 outdoor",
+      "render": {
+        "primitive": "PUMPKIN",
+        "spacing": 1.0,
+        "bulbSize": 1.0,
+        "glow": 1.0
+      },
+      "colors": [
+        "#FF7A1A",
+        "#FFB347"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=LED+light+up+jack+o+lantern+pumpkins+set+of+3+outdoor",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/LED%20light%20up%20jack%20o%20lantern%20pumpkins%20set%20of%203%20outdoor"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=LED+light+up+jack+o+lantern+pumpkins+set+of+3+outdoor"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=LED+light+up+jack+o+lantern+pumpkins+set+of+3+outdoor"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=LED+light+up+jack+o+lantern+pumpkins+set+of+3+outdoor"
+        }
+      ]
+    },
+    {
+      "id": "bat_decals",
+      "name": "Bat Wall Silhouettes (pack of 12)",
+      "category": "MOTIF",
+      "description": "A swarm of black bat cut-outs flying across a blank stretch of wall.",
+      "whyBuy": "Weatherproof plastic, a few dollars, and they make lights-off daytime look decorated too.",
+      "priceUsd": 8.0,
+      "unit": "pack",
+      "coverageFt": 0.0,
+      "watts": 0.0,
+      "lifespanSeasons": 4,
+      "mount": "Removable outdoor tape",
+      "searchQuery": "outdoor halloween bat silhouettes wall decor pack",
+      "render": {
+        "primitive": "BAT",
+        "spacing": 1.0,
+        "bulbSize": 1.0,
+        "glow": 0.0
+      },
+      "colors": [
+        "#111111"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=outdoor+halloween+bat+silhouettes+wall+decor+pack",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/outdoor%20halloween%20bat%20silhouettes%20wall%20decor%20pack"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=outdoor+halloween+bat+silhouettes+wall+decor+pack"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=outdoor+halloween+bat+silhouettes+wall+decor+pack"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=outdoor+halloween+bat+silhouettes+wall+decor+pack"
+        }
+      ]
+    },
+    {
+      "id": "window_ghost",
+      "name": "Window Ghost Silhouettes",
+      "category": "WINDOW",
+      "description": "Backlit ghost clings that float in the front windows.",
+      "whyBuy": "Uses the window's own light — no extra power.",
+      "priceUsd": 10.0,
+      "unit": "set",
+      "coverageFt": 0.0,
+      "watts": 0.0,
+      "lifespanSeasons": 3,
+      "mount": "Static cling on glass",
+      "searchQuery": "halloween ghost window silhouette clings",
+      "render": {
+        "primitive": "SILHOUETTE",
+        "pattern": "GHOST",
+        "spacing": 1.0,
+        "bulbSize": 1.0,
+        "glow": 0.6
+      },
+      "colors": [
+        "#EEF4FF"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=halloween+ghost+window+silhouette+clings",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/halloween%20ghost%20window%20silhouette%20clings"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=halloween+ghost+window+silhouette+clings"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=halloween+ghost+window+silhouette+clings"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=halloween+ghost+window+silhouette+clings"
+        }
+      ]
+    },
+    {
+      "id": "c9_rwb_strand",
+      "name": "C9 LED Bulbs – Red, White & Blue (25 ft)",
+      "category": "ROOFLINE",
+      "description": "Repeating red, white and blue C9s along every roof edge.",
+      "whyBuy": "Same clips as the winter run; swap strands and the house is ready for the Fourth.",
+      "priceUsd": 23.0,
+      "unit": "strand",
+      "coverageFt": 25.0,
+      "watts": 2.5,
+      "lifespanSeasons": 8,
+      "mount": "All-in-one gutter/shingle clips (1 per bulb)",
+      "searchQuery": "C9 LED red white blue patriotic lights 25 ft outdoor",
+      "render": {
+        "primitive": "STRING",
+        "spacing": 1.0,
+        "bulbSize": 1.0,
+        "glow": 1.0
+      },
+      "colors": [
+        "#FF2A2A",
+        "#FFF6E8",
+        "#2E6BFF"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=C9+LED+red+white+blue+patriotic+lights+25+ft+outdoor",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/C9%20LED%20red%20white%20blue%20patriotic%20lights%2025%20ft%20outdoor"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=C9+LED+red+white+blue+patriotic+lights+25+ft+outdoor"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=C9+LED+red+white+blue+patriotic+lights+25+ft+outdoor"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=C9+LED+red+white+blue+patriotic+lights+25+ft+outdoor"
+        }
+      ]
+    },
+    {
+      "id": "mini_rwb",
+      "name": "Mini LED String – Red, White & Blue (100 ct)",
+      "category": "ACCENT",
+      "description": "Red, white and blue mini lights outlining windows and the door.",
+      "whyBuy": "Low-wattage detail that frames the façade.",
+      "priceUsd": 15.0,
+      "unit": "strand",
+      "coverageFt": 23.0,
+      "watts": 5.0,
+      "lifespanSeasons": 5,
+      "mount": "Adhesive light clips around window trim",
+      "searchQuery": "red white blue LED mini lights 100 count outdoor",
+      "render": {
+        "primitive": "OUTLINE",
+        "spacing": 0.5,
+        "bulbSize": 0.6,
+        "glow": 0.9
+      },
+      "colors": [
+        "#FF2A2A",
+        "#FFFFFF",
+        "#2E6BFF"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=red+white+blue+LED+mini+lights+100+count+outdoor",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/red%20white%20blue%20LED%20mini%20lights%20100%20count%20outdoor"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=red+white+blue+LED+mini+lights+100+count+outdoor"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=red+white+blue+LED+mini+lights+100+count+outdoor"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=red+white+blue+LED+mini+lights+100+count+outdoor"
+        }
+      ]
+    },
+    {
+      "id": "icicle_rwb",
+      "name": "LED Icicle Lights – Red, White & Blue (22 ft)",
+      "category": "ICICLE",
+      "description": "Firecracker-style drops in red, white and blue under the gutters.",
+      "whyBuy": "Fills the eave line with color for a big curb-side effect.",
+      "priceUsd": 27.0,
+      "unit": "strand",
+      "coverageFt": 22.0,
+      "watts": 18.0,
+      "lifespanSeasons": 6,
+      "mount": "Gutter clips",
+      "searchQuery": "red white blue LED icicle lights outdoor",
+      "render": {
+        "primitive": "ICICLE",
+        "spacing": 1.0,
+        "bulbSize": 0.7,
+        "glow": 1.0,
+        "twinkle": true
+      },
+      "colors": [
+        "#FF2A2A",
+        "#FFFFFF",
+        "#2E6BFF"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=red+white+blue+LED+icicle+lights+outdoor",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/red%20white%20blue%20LED%20icicle%20lights%20outdoor"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=red+white+blue+LED+icicle+lights+outdoor"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=red+white+blue+LED+icicle+lights+outdoor"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=red+white+blue+LED+icicle+lights+outdoor"
+        }
+      ]
+    },
+    {
+      "id": "net_rwb",
+      "name": "LED Net Lights – Red, White & Blue (4 × 6 ft)",
+      "category": "SHRUB",
+      "description": "Patriotic net lights draped over the front shrubs.",
+      "whyBuy": "Even coverage in seconds.",
+      "priceUsd": 16.0,
+      "unit": "net",
+      "coverageFt": 6.0,
+      "watts": 8.0,
+      "lifespanSeasons": 5,
+      "mount": "Drape over shrub",
+      "searchQuery": "red white blue LED net lights 4x6 outdoor",
+      "render": {
+        "primitive": "NET",
+        "spacing": 1.0,
+        "bulbSize": 0.7,
+        "glow": 1.0
+      },
+      "colors": [
+        "#FF2A2A",
+        "#FFFFFF",
+        "#2E6BFF"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=red+white+blue+LED+net+lights+4x6+outdoor",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/red%20white%20blue%20LED%20net%20lights%204x6%20outdoor"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=red+white+blue+LED+net+lights+4x6+outdoor"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=red+white+blue+LED+net+lights+4x6+outdoor"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=red+white+blue+LED+net+lights+4x6+outdoor"
+        }
+      ]
+    },
+    {
+      "id": "bunting_fan",
+      "name": "Pleated Fan Bunting – Stars & Stripes",
+      "category": "BUNTING",
+      "description": "Half-round flag bunting hung every few feet along the porch rail or beam.",
+      "whyBuy": "The classic Americana porch look; fabric folds flat for storage.",
+      "priceUsd": 7.0,
+      "unit": "fan",
+      "coverageFt": 0.0,
+      "watts": 0.0,
+      "lifespanSeasons": 4,
+      "mount": "Zip ties or hooks on rail/beam",
+      "searchQuery": "patriotic pleated fan bunting outdoor stars and stripes",
+      "render": {
+        "primitive": "BUNTING",
+        "spacing": 1.0,
+        "bulbSize": 1.0,
+        "glow": 0.0
+      },
+      "colors": [
+        "#C8102E",
+        "#FFFFFF",
+        "#0A3161"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=patriotic+pleated+fan+bunting+outdoor+stars+and+stripes",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/patriotic%20pleated%20fan%20bunting%20outdoor%20stars%20and%20stripes"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=patriotic+pleated+fan+bunting+outdoor+stars+and+stripes"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=patriotic+pleated+fan+bunting+outdoor+stars+and+stripes"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=patriotic+pleated+fan+bunting+outdoor+stars+and+stripes"
+        }
+      ]
+    },
+    {
+      "id": "star_rwb",
+      "name": "Lighted Outdoor Star – Patriotic White",
+      "category": "MOTIF",
+      "description": "A bright white lighted star at the gable peak.",
+      "whyBuy": "One focal piece that anchors the whole look.",
+      "priceUsd": 28.0,
+      "unit": "each",
+      "coverageFt": 0.0,
+      "watts": 4.0,
+      "lifespanSeasons": 8,
+      "mount": "Hook at gable peak",
+      "searchQuery": "outdoor lighted star patriotic white LED",
+      "render": {
+        "primitive": "STAR",
+        "spacing": 1.0,
+        "bulbSize": 1.0,
+        "glow": 1.0,
+        "points": 5
+      },
+      "colors": [
+        "#E8F0FF"
+      ],
+      "buySources": [
+        {
+          "retailer": "Amazon",
+          "url": "https://www.amazon.com/s?k=outdoor+lighted+star+patriotic+white+LED",
+          "note": "Ships to eligible addresses; confirm delivery date and seller at checkout."
+        },
+        {
+          "retailer": "Home Depot",
+          "url": "https://www.homedepot.com/s/outdoor%20lighted%20star%20patriotic%20white%20LED"
+        },
+        {
+          "retailer": "Lowe's",
+          "url": "https://www.lowes.com/search?searchTerm=outdoor+lighted+star+patriotic+white+LED"
+        },
+        {
+          "retailer": "Walmart",
+          "url": "https://www.walmart.com/search?q=outdoor+lighted+star+patriotic+white+LED"
+        },
+        {
+          "retailer": "Google Shopping",
+          "url": "https://www.google.com/search?tbm=shop&q=outdoor+lighted+star+patriotic+white+LED"
+        }
+      ]
+    },
+    {
       "id": "clips_allinone",
       "name": "All-in-One Gutter & Shingle Clips (100 pk)",
       "category": "ACCESSORY",
@@ -1883,7 +2590,8 @@
           "itemId": "smart_plug_outdoor",
           "surface": "NONE"
         }
-      ]
+      ],
+      "holiday": "christmas"
     },
     {
       "id": "retro_multi",
@@ -1937,7 +2645,8 @@
           "itemId": "clips_allinone",
           "surface": "ROOFLINE"
         }
-      ]
+      ],
+      "holiday": "christmas"
     },
     {
       "id": "winter_wonderland",
@@ -2002,7 +2711,8 @@
           "itemId": "clips_allinone",
           "surface": "ROOFLINE"
         }
-      ]
+      ],
+      "holiday": "christmas"
     },
     {
       "id": "candy_cane",
@@ -2063,7 +2773,8 @@
           "itemId": "clips_allinone",
           "surface": "ROOFLINE"
         }
-      ]
+      ],
+      "holiday": "christmas"
     },
     {
       "id": "modern_minimal",
@@ -2119,7 +2830,8 @@
           "itemId": "smart_plug_outdoor",
           "surface": "NONE"
         }
-      ]
+      ],
+      "holiday": "christmas"
     },
     {
       "id": "rustic_farmhouse",
@@ -2186,7 +2898,8 @@
           "itemId": "clips_allinone",
           "surface": "ROOFLINE"
         }
-      ]
+      ],
+      "holiday": "christmas"
     },
     {
       "id": "victorian_grandeur",
@@ -2267,7 +2980,8 @@
           "itemId": "clips_allinone",
           "surface": "ROOFLINE"
         }
-      ]
+      ],
+      "holiday": "christmas"
     },
     {
       "id": "smart_show",
@@ -2329,7 +3043,8 @@
           "itemId": "smart_plug_outdoor",
           "surface": "NONE"
         }
-      ]
+      ],
+      "holiday": "christmas"
     },
     {
       "id": "north_pole",
@@ -2397,7 +3112,8 @@
           "itemId": "clips_allinone",
           "surface": "ROOFLINE"
         }
-      ]
+      ],
+      "holiday": "christmas"
     },
     {
       "id": "silver_gold",
@@ -2470,7 +3186,8 @@
           "itemId": "clips_allinone",
           "surface": "ROOFLINE"
         }
-      ]
+      ],
+      "holiday": "christmas"
     },
     {
       "id": "luminaria_hacienda",
@@ -2524,7 +3241,8 @@
           "itemId": "light_spheres",
           "surface": "PORCH"
         }
-      ]
+      ],
+      "holiday": "christmas"
     },
     {
       "id": "cozy_cottage",
@@ -2589,7 +3307,565 @@
           "itemId": "clips_allinone",
           "surface": "ROOFLINE"
         }
+      ],
+      "holiday": "christmas"
+    },
+    {
+      "id": "haunted_glow",
+      "holiday": "halloween",
+      "name": "Haunted Glow",
+      "tagline": "Pumpkin-orange glow, purple windows",
+      "description": "Orange C9s on every roof edge, purple-outlined windows, cobwebbed bushes, bats on the wall and a trio of jack-o'-lanterns by the door.",
+      "palette": [
+        "#FF7A1A",
+        "#9B30FF",
+        "#111111"
+      ],
+      "budgetTier": 2,
+      "architectures": [
+        "COLONIAL",
+        "CAPE_COD",
+        "FARMHOUSE",
+        "CRAFTSMAN",
+        "TUDOR",
+        "RANCH",
+        "COTTAGE",
+        "BUNGALOW",
+        "SPLIT_LEVEL",
+        "TOWNHOUSE",
+        "APARTMENT",
+        "COMMERCIAL"
+      ],
+      "houseColors": [
+        "WHITE",
+        "LIGHT",
+        "BEIGE",
+        "GRAY",
+        "YELLOW",
+        "BLUE"
+      ],
+      "layers": [
+        {
+          "itemId": "c9_orange_strand",
+          "surface": "ROOFLINE"
+        },
+        {
+          "itemId": "mini_purple",
+          "surface": "WINDOWS"
+        },
+        {
+          "itemId": "web_stretch",
+          "surface": "SHRUBS"
+        },
+        {
+          "itemId": "bat_decals",
+          "surface": "WALL"
+        },
+        {
+          "itemId": "pumpkin_lanterns",
+          "surface": "DOOR"
+        },
+        {
+          "itemId": "clips_allinone",
+          "surface": "ROOFLINE"
+        },
+        {
+          "itemId": "smart_plug_outdoor",
+          "surface": "NONE"
+        }
       ]
+    },
+    {
+      "id": "midnight_purple",
+      "holiday": "halloween",
+      "name": "Midnight Purple",
+      "tagline": "Eerie purple and slime-green drips",
+      "description": "Purple-and-orange gables, purple and green icicles dripping from the gutters, ghosts in every window and orange-netted shrubs.",
+      "palette": [
+        "#9B30FF",
+        "#39FF14",
+        "#FF7A1A"
+      ],
+      "budgetTier": 2,
+      "architectures": [
+        "MODERN",
+        "CONTEMPORARY",
+        "COLONIAL",
+        "SPLIT_LEVEL",
+        "TOWNHOUSE",
+        "RANCH",
+        "A_FRAME",
+        "APARTMENT"
+      ],
+      "houseColors": [
+        "WHITE",
+        "LIGHT",
+        "GRAY",
+        "DARK",
+        "BLUE"
+      ],
+      "layers": [
+        {
+          "itemId": "c9_purple_orange",
+          "surface": "RAKES"
+        },
+        {
+          "itemId": "icicle_purple_green",
+          "surface": "EAVES"
+        },
+        {
+          "itemId": "window_ghost",
+          "surface": "WINDOWS"
+        },
+        {
+          "itemId": "net_orange",
+          "surface": "SHRUBS"
+        },
+        {
+          "itemId": "pumpkin_lanterns",
+          "surface": "DOOR"
+        },
+        {
+          "itemId": "clips_allinone",
+          "surface": "ROOFLINE"
+        }
+      ]
+    },
+    {
+      "id": "pumpkin_patch",
+      "holiday": "halloween",
+      "name": "Pumpkin Patch",
+      "tagline": "Friendly, simple, budget-wise",
+      "description": "A warm orange roofline, glowing orange bushes and jack-o'-lanterns at the door — kid-friendly and quick to put up.",
+      "palette": [
+        "#FF7A1A",
+        "#FFB347",
+        "#1F5A35"
+      ],
+      "budgetTier": 1,
+      "architectures": [
+        "COLONIAL",
+        "CAPE_COD",
+        "FARMHOUSE",
+        "CRAFTSMAN",
+        "TUDOR",
+        "RANCH",
+        "COTTAGE",
+        "BUNGALOW",
+        "SPLIT_LEVEL",
+        "TOWNHOUSE"
+      ],
+      "houseColors": [
+        "WHITE",
+        "LIGHT",
+        "BEIGE",
+        "GRAY",
+        "YELLOW",
+        "GREEN",
+        "BLUE",
+        "RED"
+      ],
+      "layers": [
+        {
+          "itemId": "c9_orange_strand",
+          "surface": "ROOFLINE"
+        },
+        {
+          "itemId": "net_orange",
+          "surface": "SHRUBS"
+        },
+        {
+          "itemId": "pumpkin_lanterns",
+          "surface": "DOOR"
+        },
+        {
+          "itemId": "clips_allinone",
+          "surface": "ROOFLINE"
+        }
+      ]
+    },
+    {
+      "id": "ghostly_manor",
+      "holiday": "halloween",
+      "name": "Ghostly Manor",
+      "tagline": "Gothic, layered, haunted",
+      "description": "Purple-and-orange outlines on every edge, green-purple icicles, ghosts in the windows, webs on the shrubs, bats across the wall and an orange-lit porch.",
+      "palette": [
+        "#9B30FF",
+        "#FF7A1A",
+        "#EEF4FF",
+        "#111111"
+      ],
+      "budgetTier": 3,
+      "architectures": [
+        "VICTORIAN",
+        "TUDOR",
+        "COLONIAL",
+        "FARMHOUSE",
+        "CIVIC"
+      ],
+      "houseColors": [
+        "WHITE",
+        "LIGHT",
+        "GRAY",
+        "DARK",
+        "RED",
+        "BLUE",
+        "GREEN",
+        "BEIGE"
+      ],
+      "layers": [
+        {
+          "itemId": "c9_purple_orange",
+          "surface": "ROOFLINE"
+        },
+        {
+          "itemId": "icicle_purple_green",
+          "surface": "EAVES",
+          "density": 0.7
+        },
+        {
+          "itemId": "window_ghost",
+          "surface": "WINDOWS"
+        },
+        {
+          "itemId": "web_stretch",
+          "surface": "SHRUBS"
+        },
+        {
+          "itemId": "bat_decals",
+          "surface": "WALL"
+        },
+        {
+          "itemId": "g40_globe",
+          "surface": "PORCH",
+          "colorsOverride": [
+            "#FF8C2A"
+          ]
+        },
+        {
+          "itemId": "pumpkin_lanterns",
+          "surface": "DOOR"
+        },
+        {
+          "itemId": "clips_allinone",
+          "surface": "ROOFLINE"
+        }
+      ]
+    },
+    {
+      "id": "smart_spooky",
+      "holiday": "halloween",
+      "name": "Smart Spooky Show",
+      "tagline": "Animated orange, purple and green",
+      "description": "The same permanent RGB eave lights as the winter show, running orange-purple-green chases, with ghosts in the windows and webbed bushes.",
+      "palette": [
+        "#FF7A1A",
+        "#9B30FF",
+        "#39FF14"
+      ],
+      "budgetTier": 3,
+      "architectures": [
+        "MODERN",
+        "CONTEMPORARY",
+        "SPLIT_LEVEL",
+        "RANCH",
+        "TOWNHOUSE",
+        "COLONIAL",
+        "MEDITERRANEAN",
+        "A_FRAME",
+        "APARTMENT",
+        "COMMERCIAL"
+      ],
+      "houseColors": [
+        "WHITE",
+        "LIGHT",
+        "GRAY",
+        "DARK",
+        "BEIGE",
+        "BLUE"
+      ],
+      "layers": [
+        {
+          "itemId": "rgb_permanent",
+          "surface": "ROOFLINE",
+          "colorsOverride": [
+            "#FF7A1A",
+            "#9B30FF",
+            "#39FF14"
+          ]
+        },
+        {
+          "itemId": "window_ghost",
+          "surface": "WINDOWS"
+        },
+        {
+          "itemId": "web_stretch",
+          "surface": "SHRUBS"
+        },
+        {
+          "itemId": "smart_plug_outdoor",
+          "surface": "NONE"
+        }
+      ]
+    },
+    {
+      "id": "stars_stripes",
+      "holiday": "july4",
+      "name": "Stars & Stripes",
+      "tagline": "Red, white and blue, head to toe",
+      "description": "Red-white-blue C9s on every roof edge, patriotic window outlines, fan bunting along the porch and a white star at the peak.",
+      "palette": [
+        "#C8102E",
+        "#FFFFFF",
+        "#0A3161"
+      ],
+      "budgetTier": 2,
+      "architectures": [
+        "COLONIAL",
+        "CAPE_COD",
+        "FARMHOUSE",
+        "CRAFTSMAN",
+        "TUDOR",
+        "RANCH",
+        "COTTAGE",
+        "BUNGALOW",
+        "SPLIT_LEVEL",
+        "TOWNHOUSE",
+        "APARTMENT",
+        "CIVIC"
+      ],
+      "houseColors": [
+        "WHITE",
+        "LIGHT",
+        "BEIGE",
+        "GRAY",
+        "YELLOW",
+        "BLUE",
+        "RED"
+      ],
+      "layers": [
+        {
+          "itemId": "c9_rwb_strand",
+          "surface": "ROOFLINE"
+        },
+        {
+          "itemId": "mini_rwb",
+          "surface": "WINDOWS"
+        },
+        {
+          "itemId": "bunting_fan",
+          "surface": "PORCH"
+        },
+        {
+          "itemId": "star_rwb",
+          "surface": "PEAK"
+        },
+        {
+          "itemId": "clips_allinone",
+          "surface": "ROOFLINE"
+        },
+        {
+          "itemId": "smart_plug_outdoor",
+          "surface": "NONE"
+        }
+      ]
+    },
+    {
+      "id": "porch_americana",
+      "holiday": "july4",
+      "name": "Front Porch Americana",
+      "tagline": "Bunting, porch lights, small-town summer",
+      "description": "Flag bunting along the porch, warm globe lights overhead, warm-white gables and red-white-blue shrubs.",
+      "palette": [
+        "#C8102E",
+        "#FFD08A",
+        "#0A3161"
+      ],
+      "budgetTier": 1,
+      "architectures": [
+        "FARMHOUSE",
+        "CRAFTSMAN",
+        "BUNGALOW",
+        "COTTAGE",
+        "RANCH",
+        "CAPE_COD",
+        "VICTORIAN",
+        "COLONIAL"
+      ],
+      "houseColors": [
+        "WHITE",
+        "LIGHT",
+        "BEIGE",
+        "GRAY",
+        "YELLOW",
+        "BLUE",
+        "GREEN"
+      ],
+      "layers": [
+        {
+          "itemId": "bunting_fan",
+          "surface": "PORCH"
+        },
+        {
+          "itemId": "g40_globe",
+          "surface": "PORCH"
+        },
+        {
+          "itemId": "c9_ww_strand",
+          "surface": "RAKES"
+        },
+        {
+          "itemId": "net_rwb",
+          "surface": "SHRUBS"
+        },
+        {
+          "itemId": "clips_allinone",
+          "surface": "ROOFLINE"
+        }
+      ]
+    },
+    {
+      "id": "firecracker",
+      "holiday": "july4",
+      "name": "Firecracker",
+      "tagline": "Sparkling drops and bold color",
+      "description": "Red, white and blue icicles bursting along the eaves, patriotic gables, outlined windows and netted shrubs.",
+      "palette": [
+        "#FF2A2A",
+        "#FFFFFF",
+        "#2E6BFF"
+      ],
+      "budgetTier": 2,
+      "architectures": [
+        "MODERN",
+        "CONTEMPORARY",
+        "COLONIAL",
+        "SPLIT_LEVEL",
+        "TOWNHOUSE",
+        "RANCH",
+        "A_FRAME",
+        "APARTMENT",
+        "COMMERCIAL"
+      ],
+      "houseColors": [
+        "WHITE",
+        "LIGHT",
+        "GRAY",
+        "DARK",
+        "BEIGE"
+      ],
+      "layers": [
+        {
+          "itemId": "icicle_rwb",
+          "surface": "EAVES"
+        },
+        {
+          "itemId": "c9_rwb_strand",
+          "surface": "RAKES"
+        },
+        {
+          "itemId": "mini_rwb",
+          "surface": "WINDOWS"
+        },
+        {
+          "itemId": "net_rwb",
+          "surface": "SHRUBS"
+        },
+        {
+          "itemId": "clips_allinone",
+          "surface": "ROOFLINE"
+        }
+      ]
+    },
+    {
+      "id": "smart_fireworks",
+      "holiday": "july4",
+      "name": "Smart Fireworks Show",
+      "tagline": "Animated red, white and blue",
+      "description": "Permanent RGB eave lights running red-white-blue chases, falling-spark meteor tubes and porch bunting.",
+      "palette": [
+        "#FF2A2A",
+        "#FFFFFF",
+        "#2E6BFF"
+      ],
+      "budgetTier": 3,
+      "architectures": [
+        "MODERN",
+        "CONTEMPORARY",
+        "SPLIT_LEVEL",
+        "RANCH",
+        "TOWNHOUSE",
+        "COLONIAL",
+        "MEDITERRANEAN",
+        "A_FRAME",
+        "APARTMENT",
+        "COMMERCIAL"
+      ],
+      "houseColors": [
+        "WHITE",
+        "LIGHT",
+        "GRAY",
+        "DARK",
+        "BEIGE",
+        "BLUE"
+      ],
+      "layers": [
+        {
+          "itemId": "rgb_permanent",
+          "surface": "ROOFLINE",
+          "colorsOverride": [
+            "#FF2A2A",
+            "#FFFFFF",
+            "#2E6BFF"
+          ]
+        },
+        {
+          "itemId": "meteor_tubes",
+          "surface": "EAVES",
+          "density": 0.8
+        },
+        {
+          "itemId": "bunting_fan",
+          "surface": "PORCH"
+        },
+        {
+          "itemId": "smart_plug_outdoor",
+          "surface": "NONE"
+        }
+      ]
+    }
+  ],
+  "holidays": [
+    {
+      "id": "christmas",
+      "name": "Christmas",
+      "tagline": "Deck the Walls",
+      "start": "11-01",
+      "end": "01-06",
+      "sky": "SNOW",
+      "ground": "SNOW",
+      "glyph": "TREE"
+    },
+    {
+      "id": "halloween",
+      "name": "Halloween",
+      "tagline": "Haunt the Walls",
+      "start": "09-15",
+      "end": "10-31",
+      "sky": "BATS",
+      "ground": "GRASS",
+      "glyph": "PUMPKIN"
+    },
+    {
+      "id": "july4",
+      "name": "Fourth of July",
+      "tagline": "Light the Fourth",
+      "start": "06-15",
+      "end": "07-05",
+      "sky": "FIREWORKS",
+      "ground": "GRASS",
+      "glyph": "FIREWORK"
     }
   ]
 }

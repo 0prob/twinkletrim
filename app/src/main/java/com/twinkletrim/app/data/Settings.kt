@@ -79,5 +79,14 @@ class Settings(private val context: Context) {
     fun stories(address: String): Int? = prefs.getInt("stories:" + address.trim().lowercase(), 0).takeIf { it > 0 }
     fun saveStories(address: String, n: Int) = prefs.edit().putInt("stories:" + address.trim().lowercase(), n).apply()
 
+    /** "<holiday id>-<year>" of the last season-start reminder posted, so a season is announced once. */
+    var remindedSeason: String?
+        get() = prefs.getString("remindedSeason", null)
+        set(v) = prefs.edit().putString("remindedSeason", v).apply()
+    /** The notification permission is asked for once, after the person's first own house. */
+    var notifAsked: Boolean
+        get() = prefs.getBoolean("notifAsked", false)
+        set(v) = prefs.edit().putBoolean("notifAsked", v).apply()
+
     fun remember(address: String) { recent = (listOf(address) + recent.filter { !it.equals(address, true) }) }
 }

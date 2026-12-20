@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar icon for season reminders: a plain star, white on transparent as Android requires. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M12,2l2.9,6.6 7.1,0.6 -5.4,4.7 1.6,7.1L12,17.3 5.8,21l1.6,-7.1L2,9.2l7.1,-0.6z" />
+</vector>

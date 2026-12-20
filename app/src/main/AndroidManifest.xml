@@ -4,6 +4,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Season reminders: one notification when a decorating season opens; re-armed after a restart. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- No advertising ID: Play-install attribution (gclid/utm) arrives via the Install Referrer instead. -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
     <!-- Privacy Sandbox ad APIs (pulled in by Firebase); unused while ad signals are off. -->
@@ -55,6 +58,13 @@
                 <data android:scheme="https" android:host="${shareHost}" android:pathPrefix="/h" />
             </intent-filter>
         </activity>
+        <!-- Exported only so the system can deliver boot/update broadcasts (protected: no other app can send them). -->
+        <receiver android:name=".data.SeasonReminderReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

@@ -1,6 +1,6 @@
 # TwinkleTrim backend design
 
-Status: proposed target for the public release. The app currently calls the data providers directly from Android; no backend exists yet.
+Status: built in `backend/` (catalog, façade reading and property records behind App Check, with rate limits and a result cache; see `backend/README.md`). Not yet deployed. The sections below are the design it follows; `/v1/property/resolve` is not built.
 
 ## Recommendation
 

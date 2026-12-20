@@ -130,6 +130,18 @@ fun TwinkleTrimApp(vm: MainViewModel) {
         else locPerm.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
     }
 
+    // Season reminders need the notification permission (Android 13+). Asked once, a few seconds after the
+    // person's own house is on screen, so the request comes with something worth being reminded about.
+    val notifPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(vm.isDemo) {
+        if (vm.isDemo || Build.VERSION.SDK_INT < 33 || vm.settings.notifAsked) return@LaunchedEffect
+        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return@LaunchedEffect
+        delay(8_000)
+        if (vm.isDemo) return@LaunchedEffect
+        vm.settings.notifAsked = true
+        notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
     // Launch splash: the neon mark plays briefly, then swells and dissolves into the live 3D house.
     var splash by rememberSaveable { mutableStateOf(true) }
     val reveal = remember { Animatable(if (splash) 0f else 1f) }

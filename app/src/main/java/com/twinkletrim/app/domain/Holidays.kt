@@ -28,4 +28,13 @@ object Holidays {
             s.toEpochDay() - date.toEpochDay()
         }
     }
+
+    /**
+     * The next season to begin strictly after [date] and the day it begins: when the "your house is ready"
+     * reminder goes out. A season already running isn't announced again.
+     */
+    fun nextStart(date: LocalDate, specs: List<HolidaySpec>): Pair<HolidaySpec, LocalDate>? = specs.map { h ->
+        val s = md(h.start)
+        h to s.atYear(date.year).let { if (it.isAfter(date)) it else s.atYear(date.year + 1) }
+    }.minByOrNull { it.second.toEpochDay() }
 }

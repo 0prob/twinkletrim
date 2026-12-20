@@ -169,7 +169,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val fix = pick ?: if (at == null) settings.fix(a) else null
                 pipeline.run(a, at, fix, { s -> steps = steps + s }) { r -> show(r, first); first = false }
-                settings.remember(a); openPicker() // prefetch the "wrong house?" map so it opens instantly
+                settings.remember(a); com.twinkletrim.app.data.SeasonReminder.schedule(getApplication()); openPicker() // prefetch the "wrong house?" map so it opens instantly
             } catch (e: CancellationException) {
                 throw e
             } catch (t: Throwable) {

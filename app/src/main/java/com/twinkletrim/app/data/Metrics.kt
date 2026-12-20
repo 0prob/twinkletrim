@@ -113,6 +113,7 @@ object Metrics {
     fun shared() = log(FirebaseAnalytics.Event.SHARE) { putString(FirebaseAnalytics.Param.METHOD, "image"); putString(FirebaseAnalytics.Param.CONTENT_TYPE, "house_view") }
     fun photoMapped() = log("photo_mapped")
     fun reviewAsked() = log("review_prompt")
+    fun reminderOpened(holiday: String) = log("season_reminder_open") { putString("holiday", holiday) }
 
     var lastReviewAskDay: String
         get() = prefs.getString("reviewDay", "") ?: ""

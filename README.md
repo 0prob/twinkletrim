@@ -39,6 +39,7 @@ The first decorated house shows in about 2 seconds and refines in place as each 
 | **Photo mode** | Maps the decor onto a real street-level photo of the house, or onto your own photo. |
 | **Large buildings** | Apartments, offices, shops and civic buildings are extruded to their mapped floor count, with roofline and entrance decor. |
 | **Map picking** | Satellite map of the block to fix a wrong pick. The choice is remembered per address. |
+| **Season reminders** | The last house you looked at reopens on launch, and one notification says when the next season (Fourth of July, Halloween, Christmas) opens for it. Local only: no account. |
 | **Works with no keys** | The free and open sources alone (Census, OSM, Overture, KartaView, Esri) produce a real-footprint model. |
 | **One-tap key setup** | ⚙ shows each provider's status, opens its key page, reads the copied key from the clipboard and tests it with a free call. |
 
@@ -112,7 +113,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ./gradlew testDebugUnitTest
 ```
 
-Unit tests cover geocoding helpers, polygon geometry, shared-link parsing, attribution, affiliate links and the house/look engine.
+Unit tests cover geocoding helpers, polygon geometry, shared-link parsing, attribution, affiliate links, season dates and the house/look engine, including a generated-house check that a real house never gets features no source reported (`NoInventedFeaturesTest`).
 
 ## Configuration
 

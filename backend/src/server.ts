@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { readers, ReaderError } from "./readers.ts";
 import { verifyAppCheck } from "./appcheck.ts";
 import { RateLimiter } from "./ratelimit.ts";
+import { cacheFromEnv, keyFor, normalizeAddress } from "./cache.ts";
 
 /**
  * Three narrow endpoints, no general proxy (docs/BACKEND_DESIGN.md):
@@ -19,6 +20,8 @@ const recordLimit = new RateLimiter(Number(process.env.RECORD_PER_HOUR ?? 30), 3
 const facadeTotal = new RateLimiter(Number(process.env.FACADE_TOTAL_PER_HOUR ?? 600), 3600_000);
 const recordTotal = new RateLimiter(Number(process.env.RECORD_TOTAL_PER_HOUR ?? 300), 3600_000);
 const chain = readers();
+const cache = cacheFromEnv();
+const tooMany = () => new ReaderError("Too many requests — try again later", 429);
 
 function send(res: ServerResponse, status: number, body: unknown, headers: Record<string, string> = {}) {
   const text = typeof body === "string" ? body : JSON.stringify(body);
@@ -52,6 +55,12 @@ async function analyze(body: Record<string, unknown>) {
   const context = typeof body.context === "string" ? body.context.slice(0, 500) : "";
   if (!image || image.length * 0.75 > MAX_IMAGE_BYTES) throw new ReaderError("Missing or oversized image", 400);
   if (chain.length === 0) throw new ReaderError("Photo reading is not configured", 503);
+  // Same photo + same property data = same reading: a share link's viewers reuse the first one.
+  return cache.get("facade", keyFor("facade", image, context), () => readFacade(image, context),
+    () => { if (!facadeTotal.take("all")) throw tooMany(); });
+}
+
+async function readFacade(image: string, context: string) {
   let last: unknown;
   for (const r of chain) {
     try { return { reader: r.name, analysis: await r.analyze(image, context) }; } catch (e) { last = e; console.warn(`${r.name} failed:`, (e as Error).message); }
@@ -64,6 +73,11 @@ async function record(body: Record<string, unknown>) {
   if (!key) throw new ReaderError("Property records are not configured", 503);
   const address = typeof body.address === "string" ? body.address.trim().slice(0, 200) : "";
   if (address.length < 5) throw new ReaderError("Missing address", 400);
+  return cache.get("record", keyFor("record", normalizeAddress(address)), () => fetchRecord(key, address),
+    () => { if (!recordTotal.take("all")) throw tooMany(); });
+}
+
+async function fetchRecord(key: string, address: string) {
   const r = await fetch("https://api.rentcast.io/v1/properties?address=" + encodeURIComponent(address), {
     headers: { "X-Api-Key": key, accept: "application/json" }, signal: AbortSignal.timeout(10_000),
   });
@@ -84,7 +98,7 @@ async function record(body: Record<string, unknown>) {
 export const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://x");
   try {
-    if (req.method === "GET" && url.pathname === "/healthz") return send(res, 200, { ok: true });
+    if (req.method === "GET" && url.pathname === "/healthz") return send(res, 200, { ok: true, cache: { hits: cache.hits, misses: cache.misses } });
     if (req.method === "GET" && url.pathname === "/v1/catalog") {
       return send(res, 200, await readFile(CATALOG_PATH, "utf8"), { "cache-control": "public, max-age=3600" });
     }
@@ -93,9 +107,8 @@ export const server = createServer(async (req, res) => {
       if (!app) return send(res, 401, { error: "Unverified app" });
       const facade = url.pathname === "/v1/facade/analyze";
       const who = caller(req.headers["x-forwarded-for"] as string | undefined, req.socket.remoteAddress, app);
-      if (!(facade ? facadeLimit : recordLimit).take(who) || !(facade ? facadeTotal : recordTotal).take("all")) {
-        return send(res, 429, { error: "Too many requests — try again later" });
-      }
+      // Per-device limit on every call; the instance-wide budget (facadeTotal/recordTotal) only on cache misses.
+      if (!(facade ? facadeLimit : recordLimit).take(who)) throw tooMany();
       const body = await json(req, facade ? MAX_IMAGE_BYTES * 1.4 : 4096);
       return send(res, 200, facade ? await analyze(body) : { record: await record(body) });
     }

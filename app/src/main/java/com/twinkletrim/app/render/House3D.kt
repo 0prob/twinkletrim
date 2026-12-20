@@ -110,10 +110,13 @@ object House3DBuilder {
             Architecture.RANCH -> { m += Mass(0f, 1f, st, mainRoof, min(pitch, .55f)); if (mainRoof == Roof.SIDE_GABLE) m += Mass(.62f, .96f, 1f, Roof.FRONT_GABLE, .5f, wing = 3f, garage = g) else if (g) { m[0] = m[0].copy(u1 = .7f); m += Mass(.7f, 1f, 1f, mainRoof, min(pitch, .5f), garage = true) } }
         }
         if (porch == null && p.hasPorch && m.none { it.open }) porch = .3f to .62f
+        // A real house's measured wings are sized against its measured body, never against the style preset's
+        // guessed masses (a guessed garage bay would make a wing one story; a guessed Modern style, flat-roofed).
+        if (real) { m.clear(); m += Mass(0f, 1f, st, mainRoof, pitch) }
 
         val body = p.bodyColor; val trim = p.trimColor
         // Measured street-facing wings (from the real footprint) replace the style preset's guesses.
-        if (p.frontWings.isNotEmpty() && p.architecture !in setOf(Architecture.A_FRAME, Architecture.TOWNHOUSE)) {
+        if (p.frontWings.isNotEmpty() && (real || p.architecture !in setOf(Architecture.A_FRAME, Architecture.TOWNHOUSE))) {
             val flat = m.first().roof == Roof.FLAT || m.first().roof == Roof.SHED
             m.removeAll { it.wing > 0f && !it.open }
             for (fw in p.frontWings) {

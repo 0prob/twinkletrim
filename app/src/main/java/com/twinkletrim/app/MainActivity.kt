@@ -30,6 +30,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         if (savedInstanceState == null) handle(intent)
+        com.twinkletrim.app.data.SeasonReminder.schedule(this)
     }
 
     /**
@@ -56,6 +57,11 @@ class MainActivity : ComponentActivity() {
 
     /** Shared text/links (Google Maps "Share") and geo: URIs open straight into a decorated house. */
     private fun handle(i: android.content.Intent?) {
+        // A season reminder: the house reopens on launch as always; switch it to the season that just opened.
+        if (i?.action == com.twinkletrim.app.data.SeasonReminder.ACTION) {
+            i.getStringExtra(com.twinkletrim.app.data.SeasonReminder.EXTRA_HOLIDAY)?.let { vm.selectHoliday(it); Metrics.reminderOpened(it) }
+            return
+        }
         val raw = when (i?.action) {
             android.content.Intent.ACTION_SEND -> i.getStringExtra(android.content.Intent.EXTRA_TEXT)
                 ?: i.getStringExtra(android.content.Intent.EXTRA_SUBJECT)

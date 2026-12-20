@@ -17,6 +17,7 @@ const facadeLimit = new RateLimiter(Number(process.env.FACADE_PER_HOUR ?? 20), 3
 const recordLimit = new RateLimiter(Number(process.env.RECORD_PER_HOUR ?? 30), 3600_000);
 // A ceiling for the whole instance, so many devices (or forged identities) together can't run up the model bill.
 const facadeTotal = new RateLimiter(Number(process.env.FACADE_TOTAL_PER_HOUR ?? 600), 3600_000);
+const recordTotal = new RateLimiter(Number(process.env.RECORD_TOTAL_PER_HOUR ?? 300), 3600_000);
 const chain = readers();
 
 function send(res: ServerResponse, status: number, body: unknown, headers: Record<string, string> = {}) {
@@ -92,7 +93,7 @@ export const server = createServer(async (req, res) => {
       if (!app) return send(res, 401, { error: "Unverified app" });
       const facade = url.pathname === "/v1/facade/analyze";
       const who = caller(req.headers["x-forwarded-for"] as string | undefined, req.socket.remoteAddress, app);
-      if (!(facade ? facadeLimit : recordLimit).take(who) || (facade && !facadeTotal.take("all"))) {
+      if (!(facade ? facadeLimit : recordLimit).take(who) || !(facade ? facadeTotal : recordTotal).take("all")) {
         return send(res, 429, { error: "Too many requests — try again later" });
       }
       const body = await json(req, facade ? MAX_IMAGE_BYTES * 1.4 : 4096);

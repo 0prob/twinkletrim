@@ -21,11 +21,14 @@ import kotlin.coroutines.resume
  */
 class Backend(private val context: Context, private val base: String) {
 
-    /** App Check token, or null when Firebase isn't configured in this build (the backend then refuses). */
+    /**
+     * A single-use App Check token (the backend consumes each one), or null when Firebase isn't
+     * configured in this build (the backend then refuses).
+     */
     private suspend fun token(): String? {
         if (runCatching { FirebaseApp.getApps(context).isEmpty() }.getOrDefault(true)) return null
         return suspendCancellableCoroutine { k ->
-            FirebaseAppCheck.getInstance().getAppCheckToken(false)
+            FirebaseAppCheck.getInstance().limitedUseAppCheckToken
                 .addOnSuccessListener { k.resume(it.token) }
                 .addOnFailureListener { k.resume(null) }
         }

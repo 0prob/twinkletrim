@@ -524,6 +524,4 @@ object House3DBuilder {
         val off = if (z1 > z0) -.02f else .02f
         return listOf(V3(x + off, y0, z0), V3(x + off, y0, z1), V3(x + off, y1, z1), V3(x + off, y1, z0))
     }
-
-    @Suppress("unused") private fun abs0(f: Float) = abs(f)
 }

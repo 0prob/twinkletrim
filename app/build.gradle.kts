@@ -13,9 +13,9 @@ val localProps = Properties().apply {
     val f = rootProject.file("local.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
-fun key(name: String) = "\"" + (localProps.getProperty(name) ?: "") + "\""
+fun key(name: String) = "\"" + (localProps.getProperty(name) ?: "").replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 // Public (non-secret) monetization config: affiliate IDs appear in every outbound link anyway.
-fun pub(name: String) = "\"" + (localProps.getProperty(name) ?: "").replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+fun pub(name: String) = key(name)
 
 android {
     namespace = "com.twinkletrim.app"
@@ -65,7 +65,8 @@ android {
             buildConfigField("String", "GOOGLE_MAPS_API_KEY", key("GOOGLE_MAPS_API_KEY"))
             buildConfigField("String", "ANTHROPIC_API_KEY", key("ANTHROPIC_API_KEY"))
             buildConfigField("String", "RENTCAST_API_KEY", key("RENTCAST_API_KEY"))
-            buildConfigField("String", "MAPILLARY_TOKEN", key("MAPILLARY_TOKEN"))
+            val debugMapillary = localProps.getProperty("MAPILLARY_TOKEN")?.takeIf { it.isNotBlank() } ?: localProps.getProperty("MAPILLARY_CLIENT_TOKEN") ?: ""
+            buildConfigField("String", "MAPILLARY_TOKEN", "\"" + debugMapillary.replace("\\", "\\\\").replace("\"", "\\\"") + "\"")
             buildConfigField("String", "GEMINI_API_KEY", key("GEMINI_API_KEY"))
         }
         release {

@@ -12,6 +12,18 @@ export class ReaderError extends Error {
   constructor(message: string, status: number) { super(message); this.status = status; }
 }
 
+function parseAnalysis(raw: string): unknown {
+  const clean = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(clean);
+  } catch {
+    throw new ReaderError("Unexpected reading", 502);
+  }
+  if (!looksLikeAnalysis(parsed)) throw new ReaderError("Unexpected reading", 502);
+  return parsed;
+}
+
 /**
  * Claude, through the official SDK. Credentials come from the environment: ANTHROPIC_API_KEY from
  * Secret Manager, or Workload Identity Federation (ANTHROPIC_FEDERATION_RULE_ID etc.) on Cloud Run.
@@ -48,9 +60,7 @@ export class ClaudeReader implements Reader {
     }
     if (res.stop_reason === "refusal") throw new ReaderError("The AI declined to analyze this image", 422);
     const text = res.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
-    const parsed = JSON.parse(text);
-    if (!looksLikeAnalysis(parsed)) throw new ReaderError("Unexpected reading", 502);
-    return parsed;
+    return parseAnalysis(text);
   }
 }
 
@@ -75,9 +85,7 @@ export class GeminiReader implements Reader {
     if (!r.ok) throw new ReaderError(r.status === 429 ? "Gemini is busy — try again in a minute" : "Gemini error " + r.status, r.status === 429 ? 503 : 502);
     const body = (await r.json()) as { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[] };
     const text = (body.candidates?.[0]?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? "").join("");
-    const parsed = JSON.parse(text);
-    if (!looksLikeAnalysis(parsed)) throw new ReaderError("Unexpected reading", 502);
-    return parsed;
+    return parseAnalysis(text);
   }
 }
 

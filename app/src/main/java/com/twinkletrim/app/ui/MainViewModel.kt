@@ -2,6 +2,7 @@ package com.twinkletrim.app.ui
 
 import android.app.Application
 import android.graphics.Bitmap
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -107,8 +108,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val aiReady get() = settings.reader() != null
 
     val look get() = scene.looks[lookIndex.coerceIn(0, scene.looks.lastIndex)]
-    val layers: List<ResolvedLayer> get() = resolve(effectiveLook)
-    val estimate: Estimate get() = LookEngine.estimate(repo, effectiveLook, scene.measured)
+    /** The look as it will be bought and drawn: the chosen look with the person's swaps applied. */
+    val effectiveLook: DecorLook by derivedStateOf {
+        look.look.let { l ->
+            if (swaps.isEmpty()) l else l.copy(layers = l.layers.mapIndexed { i, ly -> swaps[i]?.let { ly.copy(itemId = it, colorsOverride = null) } ?: ly })
+        }
+    }
+    val layers: List<ResolvedLayer> by derivedStateOf { resolve(effectiveLook) }
+    val estimate: Estimate by derivedStateOf { LookEngine.estimate(repo, effectiveLook, scene.measured) }
 
     fun selectLook(i: Int) { lookIndex = i; userPicked = true; swaps = emptyMap(); scene.looks.getOrNull(i)?.let { Metrics.lookSelected(it.look.id) } }
 
@@ -129,7 +136,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun ranked(p: HouseProfile, m: Measured): List<RankedLook> {
-        val r = LookEngine.rank(repo.catalog().looks, p, m, holiday.id)
+        val looks = repo.catalog().looks
+        val r = LookEngine.rank(looks, p, m, holiday.id).ifEmpty { LookEngine.rank(looks, p, m, HolidaySpec.CHRISTMAS.id) }
         if (!p.showcase) return r
         val star = SHOWCASE[holiday.id]
         return r.sortedByDescending { it.look.id == star }
@@ -137,11 +145,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Layer index → replacement item id: "mix my own look". Cleared when the look changes. */
     var swaps by mutableStateOf(emptyMap<Int, String>()); private set
-
-    /** The look as it will be bought and drawn: the chosen look with the person's swaps applied. */
-    val effectiveLook: DecorLook get() = look.look.let { l ->
-        if (swaps.isEmpty()) l else l.copy(layers = l.layers.mapIndexed { i, ly -> swaps[i]?.let { ly.copy(itemId = it, colorsOverride = null) } ?: ly })
-    }
 
     /** Items that can stand in for layer [i]: same drawing primitive family, same holiday's look items or shared. */
     fun alternatives(i: Int): List<com.twinkletrim.app.data.DecorItem> {
@@ -169,7 +172,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val fix = pick ?: if (at == null) settings.fix(a) else null
                 pipeline.run(a, at, fix, { s -> steps = steps + s }) { r -> show(r, first); first = false }
-                settings.remember(a); com.twinkletrim.app.data.SeasonReminder.schedule(getApplication()); openPicker() // prefetch the "wrong house?" map so it opens instantly
+                settings.remember(a); com.twinkletrim.app.data.SeasonReminder.schedule(getApplication(), holidays); openPicker() // prefetch the "wrong house?" map so it opens instantly
             } catch (e: CancellationException) {
                 throw e
             } catch (t: Throwable) {
@@ -230,7 +233,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
             if (!current()) return@launchJob
             // Build at the exact fix; the reverse-geocoded address is only the label.
-            search(a ?: "%.5f, %.5f".format(p.lat, p.lng), at = p)
+            search(a ?: String.format(java.util.Locale.US, "%.5f, %.5f", p.lat, p.lng), at = p)
         }
     }
 
@@ -268,7 +271,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun cycleStories() {
         val p = scene.profile; if (isDemo || p.kind != BuildingKind.HOUSE) return
         val n = p.stories % 3 + 1
-        settings.saveStories(address, n)
+        settings.saveStories(address.ifBlank { p.address }, n)
         val keep = look.look.id
         scene = buildScene(pipeline.withStories(p, n), scene.photo, scene.photoGeometry, scene.satellite)
             .copy(candidates = scene.candidates, ambiguous = scene.ambiguous, street = scene.street)
@@ -287,7 +290,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         mapJob = viewModelScope.launch {
             runCatching { Overpass.lookup(center, radiusM = 170) }.getOrNull()?.let { r ->
                 mapLoadedAt = center
-                mapBuildings = (r.candidates + mapBuildings).distinctBy { b -> b.outline.first().let { "%.6f,%.6f".format(it.lat, it.lng) } }.take(900)
+                mapBuildings = (r.candidates + mapBuildings).distinctBy { b ->
+                    b.outline.firstOrNull()?.let { String.format(java.util.Locale.US, "%.6f,%.6f", it.lat, it.lng) } ?: ""
+                }.take(900)
                 if (scene.street == null && !isDemo) scene = scene.copy(street = r.nearestStreetPoint)
             }
         }
@@ -300,7 +305,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         launchJob { current ->
             busy = true; steps = setOf(Step.LOCATE); error = null
             val target = b?.let { Geo.centroid(it.outline) } ?: at
-            val label = runCatching { ReverseGeocoder.address(target, settings.googleKey) }.getOrNull() ?: "%.5f, %.5f".format(target.lat, target.lng)
+            val label = runCatching { ReverseGeocoder.address(target, settings.googleKey) }.getOrNull() ?: String.format(java.util.Locale.US, "%.5f, %.5f", target.lat, target.lng)
             if (!current()) return@launchJob
             if (b != null) {
                 val f = HomeFix(b.outline, null, b.levels, b.heightM, b.buildingType, b.roofShape)

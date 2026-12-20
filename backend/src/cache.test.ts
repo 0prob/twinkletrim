@@ -58,8 +58,27 @@ test("memory store evicts the least recently used entry", async () => {
   assert.equal(await m.get("b"), undefined);
 });
 
-test("address spelling variants share a key", () => {
-  assert.equal(normalizeAddress("12  Main St., Springfield"), normalizeAddress("12 main st springfield"));
+test("addresses differing only in case or spacing share a key; punctuation is kept", () => {
+  assert.equal(normalizeAddress("  12  Main St, Springfield "), "12 main st, springfield");
+  assert.notEqual(normalizeAddress("12 Main St, Springfield"), normalizeAddress("12 Main St Springfield"));
   assert.equal(keyFor("record", "a"), keyFor("record", "a"));
   assert.notEqual(keyFor("facade", "ab", "c"), keyFor("facade", "a", "bc"));
+});
+
+test("corrupted cache entries are skipped and deleted instead of breaking requests", async () => {
+  const mem = new MemoryStore();
+  await mem.set("k", { value: "{not-json", expires: Date.now() + 60_000 });
+  const c = new ResultCache([mem]);
+  assert.deepEqual(await c.get("record", "k", async () => ({ ok: true })), { ok: true });
+  assert.deepEqual(await c.get("record", "k", async () => ({ ok: false })), { ok: true });
+});
+
+test("expired entries are evicted from memory store", async () => {
+  let now = 1000;
+  const mem = new MemoryStore();
+  await mem.set("k", { value: "1", expires: 2000 });
+  const c = new ResultCache([mem], () => now);
+  now = 3000;
+  await assert.rejects(c.get("record", "k", async () => { throw new Error("fail"); }));
+  assert.equal(await mem.get("k"), undefined);
 });

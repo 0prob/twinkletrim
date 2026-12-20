@@ -37,4 +37,10 @@ class SharedLinkTest {
         assertFalse(SharedLink.looksLikeAddress("Dropped pin"))
         assertFalse(SharedLink.looksLikeAddress("37.4219, -122.084"))
     }
+
+    @Test
+    fun `invalid out-of-range coordinates are rejected`() {
+        assertNull(SharedLink.designLink("https://twinkletrim.app/h?ll=99.0,500.0&look=classic"))
+        assertNull(SharedLink.mapsUrl("https://maps.google.com/?q=95.5,-200.5", null))
+    }
 }

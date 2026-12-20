@@ -19,7 +19,6 @@ import com.twinkletrim.app.data.P
 import com.twinkletrim.app.data.Rect
 import com.twinkletrim.app.domain.Surfaces
 import kotlin.math.PI
-import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.hypot
@@ -64,6 +63,15 @@ object DecorRenderer {
     private val scratchPath = Path()
     private val greens = listOf(Color(0xFF0F3D22), Color(0xFF1E5631), Color(0xFF2E6B3F), Color(0xFF174A2B))
     private val haloCache = HashMap<Long, Brush>(64)
+    private val PRIMITIVE_ORDER = listOf(
+        "GARLAND", "SWAG", "WREATH", "COLUMN_WRAP", "DOOR_RIBBON", "CURTAIN", "SILHOUETTE", "NET",
+        "WEB", "BAT", "BUNTING",
+        "OUTLINE", "STRING", "GLOBE_STRING", "FAIRY", "ROPE", "RGB_CHASE", "ICICLE", "METEOR", "SNOWFLAKE", "STAR",
+        "CANDLE", "SPHERE", "ORNAMENTS", "BOW", "PUMPKIN",
+    ).withIndex().associate { (i, k) -> k to i }
+    private val WASH_SURFACES = setOf("ROOFLINE", "EAVES")
+    private val WASH_PRIMITIVES = setOf("STRING", "ICICLE", "RGB_CHASE", "ROPE", "FAIRY")
+    private val ICICLE_PATTERN = floatArrayOf(0.45f, 0.9f, 0.65f, 1.2f, 0.55f, 1.0f, 0.75f)
 
     private fun haloBrush(color: Color, haloA: Float): Brush {
         val q = (haloA * 20f).toInt().coerceIn(1, 20)
@@ -77,12 +85,8 @@ object DecorRenderer {
 
     fun draw(ds: DrawScope, rc: RC, layers: List<ResolvedLayer>) {
         // Order: big greenery first, then lights, then bows/ornaments on top.
-        val order = listOf("GARLAND", "SWAG", "WREATH", "COLUMN_WRAP", "DOOR_RIBBON", "CURTAIN", "SILHOUETTE", "NET",
-            "WEB", "BAT", "BUNTING",
-            "OUTLINE", "STRING", "GLOBE_STRING", "FAIRY", "ROPE", "RGB_CHASE", "ICICLE", "METEOR", "SNOWFLAKE", "STAR",
-            "CANDLE", "SPHERE", "ORNAMENTS", "BOW", "PUMPKIN")
         if (rc.night) with(ds) { wash(rc, layers) }
-        val sorted = layers.sortedBy { order.indexOf(it.item.render.primitive).let { i -> if (i < 0) 99 else i } }
+        val sorted = layers.sortedBy { PRIMITIVE_ORDER[it.item.render.primitive] ?: 99 }
         for (l in sorted) with(ds) { drawLayer(rc, l) }
     }
 
@@ -133,7 +137,7 @@ object DecorRenderer {
 
     /** Light spill: lit rooflines softly illuminate the wall below them. */
     private fun DrawScope.wash(rc: RC, layers: List<ResolvedLayer>) {
-        val roof = layers.firstOrNull { it.surface in setOf("ROOFLINE", "EAVES") && it.item.render.primitive in setOf("STRING", "ICICLE", "RGB_CHASE", "ROPE", "FAIRY") } ?: return
+        val roof = layers.firstOrNull { it.surface in WASH_SURFACES && it.item.render.primitive in WASH_PRIMITIVES } ?: return
         val c = roof.colors.first()
         val drop = max(rc.ft(5f), rc.h * 0.02f)
         for (line in rc.geometry.eaves) {
@@ -248,10 +252,9 @@ object DecorRenderer {
     private fun DrawScope.icicles(rc: RC, pts: List<Offset>, colors: List<Color>, spec: com.twinkletrim.app.data.RenderSpec, density: Float, seed: Int) {
         val r = rc.baseR * 0.55f * (spec.bulbSize / 0.35f).coerceIn(0.6f, 1.4f)
         val step = max(rc.ft(spec.spacing) / density.coerceAtLeast(0.2f), r * 3.2f)
-        val pattern = floatArrayOf(0.45f, 0.9f, 0.65f, 1.2f, 0.55f, 1.0f, 0.75f)
         wire(rc, pts, Color(0xFFDDDDDD))
         sample(pts, step, step / 2).forEachIndexed { i, (top, _, _) ->
-            val len = rc.ft(1.3f * spec.drop) * pattern[(i + seed) % pattern.size]
+            val len = rc.ft(1.3f * spec.drop) * ICICLE_PATTERN[(i + seed) % ICICLE_PATTERN.size]
             val n = max(2, (len / (r * 2.6f)).toInt())
             if (!rc.night) drawLine(Color.White.copy(alpha = 0.5f), top, top + Offset(0f, len), max(1f, r * 0.3f))
             for (k in 0..n) {
@@ -334,13 +337,14 @@ object DecorRenderer {
     private fun DrawScope.ghost(rc: RC, r: androidx.compose.ui.geometry.Rect, color: Color, seed: Int) {
         val cx = r.center.x + sin(rc.t * 0.9f + seed) * r.width * 0.03f
         val hw = r.width * 0.26f; val top = r.top + r.height * 0.18f; val bot = r.bottom - r.height * 0.14f
-        val p = Path().apply {
+        scratchPath.apply {
+            rewind()
             moveTo(cx - hw, bot); lineTo(cx - hw, top + hw)
             quadraticTo(cx - hw, top, cx, top); quadraticTo(cx + hw, top, cx + hw, top + hw); lineTo(cx + hw, bot)
             for (k in 0 until 4) { val x0 = cx + hw - k * hw / 2; quadraticTo(x0 - hw / 4, bot - hw * 0.25f, x0 - hw / 2, bot) }
             close()
         }
-        drawPath(p, color.copy(alpha = 0.55f + 0.35f * rc.glow))
+        drawPath(scratchPath, color.copy(alpha = 0.55f + 0.35f * rc.glow))
         val ey = top + hw * 0.9f; val er = hw * 0.16f
         drawCircle(Color(0xFF111111), er, Offset(cx - hw * 0.38f, ey)); drawCircle(Color(0xFF111111), er, Offset(cx + hw * 0.38f, ey))
     }
@@ -358,13 +362,19 @@ object DecorRenderer {
             drawRect(Color(0xFF3D5A1E), Offset(c.x - r * 0.08f, c.y - r * 1.05f), Size(r * 0.16f, r * 0.3f))
             val flick = 0.8f + 0.2f * sin(rc.t * 11f + i * 2.3f)
             val face = glowC.copy(alpha = (0.55f + 0.45f * rc.glow) * flick)
-            for (sx in listOf(-1f, 1f)) drawPath(Path().apply {
-                moveTo(c.x + sx * r * 0.32f, c.y - r * 0.32f); lineTo(c.x + sx * r * 0.14f, c.y - r * 0.05f); lineTo(c.x + sx * r * 0.5f, c.y - r * 0.05f); close()
-            }, face)
-            drawPath(Path().apply {
+            for (sx in listOf(-1f, 1f)) {
+                scratchPath.apply {
+                    rewind()
+                    moveTo(c.x + sx * r * 0.32f, c.y - r * 0.32f); lineTo(c.x + sx * r * 0.14f, c.y - r * 0.05f); lineTo(c.x + sx * r * 0.5f, c.y - r * 0.05f); close()
+                }
+                drawPath(scratchPath, face)
+            }
+            scratchPath.apply {
+                rewind()
                 moveTo(c.x - r * 0.48f, c.y + r * 0.15f); lineTo(c.x - r * 0.24f, c.y + r * 0.28f); lineTo(c.x, c.y + r * 0.18f)
                 lineTo(c.x + r * 0.24f, c.y + r * 0.28f); lineTo(c.x + r * 0.48f, c.y + r * 0.15f); lineTo(c.x, c.y + r * 0.5f); close()
-            }, face)
+            }
+            drawPath(scratchPath, face)
             if (rc.night) bulb(rc, c, r * 0.25f * flick, glowC, 1.2f, 0.5f)
         }
     }
@@ -372,10 +382,12 @@ object DecorRenderer {
     /** A small swarm of bat cut-outs around a blank stretch of wall. */
     private fun DrawScope.bats(rc: RC, c: Offset, color: Color, seed: Int) {
         val span = max(rc.ft(0.9f), rc.w * 0.022f)
+        val col = color.copy(alpha = 0.9f)
         for (k in 0 until 4) {
             val p = c + Offset((hash(k, seed + 50) - 0.5f) * span * 5f, (hash(k, seed + 51) - 0.5f) * span * 3f)
             val s = span * (0.6f + 0.5f * hash(k, seed + 52))
-            drawPath(Path().apply {
+            scratchPath.apply {
+                rewind()
                 moveTo(p.x - s, p.y - s * 0.35f); quadraticTo(p.x - s * 0.55f, p.y - s * 0.05f, p.x - s * 0.15f, p.y - s * 0.12f)
                 lineTo(p.x, p.y - s * 0.3f); lineTo(p.x + s * 0.15f, p.y - s * 0.12f)
                 quadraticTo(p.x + s * 0.55f, p.y - s * 0.05f, p.x + s, p.y - s * 0.35f)
@@ -383,7 +395,8 @@ object DecorRenderer {
                 quadraticTo(p.x + s * 0.2f, p.y + s * 0.3f, p.x, p.y + s * 0.15f)
                 quadraticTo(p.x - s * 0.2f, p.y + s * 0.3f, p.x - s * 0.45f, p.y + s * 0.05f)
                 quadraticTo(p.x - s * 0.7f, p.y + s * 0.15f, p.x - s, p.y - s * 0.35f); close()
-            }, color.copy(alpha = 0.9f))
+            }
+            drawPath(scratchPath, col)
         }
     }
 
@@ -394,15 +407,19 @@ object DecorRenderer {
         val th = max(0.8f, rc.w * 0.0012f)
         val spokes = 9
         val ends = (0 until spokes).map { k -> val ang = k * 2 * PI.toFloat() / spokes + hash(seed, 60); Offset(cos(ang) * rx * 0.95f, sin(ang) * ry * 0.85f) }
-        for (v in ends) drawLine(color.copy(alpha = a), c, c + v, th)
+        val lineCol = color.copy(alpha = a)
+        val stroke = Stroke(th)
+        for (v in ends) drawLine(lineCol, c, c + v, th)
+        scratchPath.rewind()
         for (ring in 1..3) {
             val f = ring / 3.6f
-            for ((v0, v1) in (ends + ends.first()).zipWithNext()) {
-                val p0 = c + v0 * f; val p1 = c + v1 * f; val m = (p0 + p1) / 2f
+            for (k in 0 until spokes) {
+                val p0 = c + ends[k] * f; val p1 = c + ends[(k + 1) % spokes] * f; val m = (p0 + p1) / 2f
                 val sag = (c - m) * 0.12f
-                drawPath(Path().apply { moveTo(p0.x, p0.y); quadraticTo(m.x + sag.x, m.y + sag.y, p1.x, p1.y) }, color.copy(alpha = a), style = Stroke(th))
+                scratchPath.moveTo(p0.x, p0.y); scratchPath.quadraticTo(m.x + sag.x, m.y + sag.y, p1.x, p1.y)
             }
         }
+        drawPath(scratchPath, lineCol, style = stroke)
         drawCircle(Color(0xFF111111), max(2f, rx * 0.06f), c + ends[seed % spokes] * 0.55f)
     }
 
@@ -427,8 +444,8 @@ object DecorRenderer {
         val cx = r.center.x; val b = r.bottom - r.height * 0.05f; val hh = r.height * 0.75f; val ww = r.width * 0.55f
         for (k in 0 until 3) {
             val top = b - hh + hh * k * 0.28f; val half = ww * (0.35f + k * 0.22f) / 2
-            val p = Path().apply { moveTo(cx, top); lineTo(cx + half, top + hh * 0.4f); lineTo(cx - half, top + hh * 0.4f); close() }
-            drawPath(p, c)
+            scratchPath.apply { rewind(); moveTo(cx, top); lineTo(cx + half, top + hh * 0.4f); lineTo(cx - half, top + hh * 0.4f); close() }
+            drawPath(scratchPath, c)
         }
         drawRect(c, Offset(cx - ww * 0.06f, b - hh * 0.1f), Size(ww * 0.12f, hh * 0.1f))
     }
@@ -481,9 +498,10 @@ object DecorRenderer {
         val amb = if (rc.night) 0.55f else 1f
         fun shade(c0: Color) = c0.copy(red = c0.red * amb, green = c0.green * amb, blue = c0.blue * amb)
         // tails
+        val darkShaded = shade(dark)
         for (sx in listOf(-1f, 1f)) {
-            val p = Path().apply { moveTo(c.x, c.y); lineTo(c.x + sx * s * 0.55f, c.y + s * 1.1f); lineTo(c.x + sx * s * 0.25f, c.y + s * 1.0f); close() }
-            drawPath(p, shade(dark))
+            scratchPath.apply { rewind(); moveTo(c.x, c.y); lineTo(c.x + sx * s * 0.55f, c.y + s * 1.1f); lineTo(c.x + sx * s * 0.25f, c.y + s * 1.0f); close() }
+            drawPath(scratchPath, darkShaded)
         }
         // loops
         for (sx in listOf(-1f, 1f)) {
@@ -566,9 +584,9 @@ object DecorRenderer {
             val rr = if (k % 2 == 0) R else R * (if (pts > 6) 0.35f else 0.45f)
             c + Offset(cos(a) * rr, sin(a) * rr)
         }
-        val path = Path().apply { moveTo(poly[0].x, poly[0].y); poly.drop(1).forEach { lineTo(it.x, it.y) }; close() }
-        drawPath(path, color.copy(alpha = 0.25f + 0.25f * rc.glow))
-        drawPath(path, Color(0xFFB8B8B8).copy(alpha = if (rc.night) 0.2f else 0.8f), style = Stroke(max(1f, R * 0.04f)))
+        scratchPath.apply { rewind(); moveTo(poly[0].x, poly[0].y); for (i in 1 until poly.size) lineTo(poly[i].x, poly[i].y); close() }
+        drawPath(scratchPath, color.copy(alpha = 0.25f + 0.25f * rc.glow))
+        drawPath(scratchPath, Color(0xFFB8B8B8).copy(alpha = if (rc.night) 0.2f else 0.8f), style = Stroke(max(1f, R * 0.04f)))
         sample(poly + poly.first(), max(rc.baseR * 2.4f, R * 0.18f)).forEachIndexed { i, (p, _, _) ->
             bulb(rc, p, rc.baseR * 0.75f, color, 0.9f, 0.85f + 0.15f * twinkle(rc, i, 55))
         }
@@ -602,14 +620,19 @@ object DecorRenderer {
         val half = max(rc.ft(0.45f), rc.w * 0.006f)
         val turns = (len / (half * 5f)).coerceIn(3f, 9f)
         val n = 90
-        val front = ArrayList<Offset>()
+        val segs = ArrayList<List<Offset>>()
+        var cur = ArrayList<Offset>()
         for (k in 0..n) {
             val u = k / n.toFloat()
             val ang = u * turns * 2 * PI.toFloat()
-            val c = Offset(b.x + (t.x - b.x) * u + sin(ang) * half, b.y + (t.y - b.y) * u)
-            if (cos(ang) > -0.2f) front += c else front += Offset.Unspecified
+            if (cos(ang) > -0.2f) {
+                cur += Offset(b.x + (t.x - b.x) * u + sin(ang) * half, b.y + (t.y - b.y) * u)
+            } else if (cur.isNotEmpty()) {
+                if (cur.size > 1) segs += cur
+                cur = ArrayList()
+            }
         }
-        val segs = front.fold(mutableListOf(mutableListOf<Offset>())) { acc, o -> if (o == Offset.Unspecified) acc.add(mutableListOf()) else acc.last().add(o); acc }.filter { it.size > 1 }
+        if (cur.size > 1) segs += cur
         if (candy) {
             segs.forEach { s -> drawPathLine(s, colors.first().let { if (rc.night) it.copy(red = it.red * 0.5f, green = it.green * 0.5f, blue = it.blue * 0.5f) else it }, half * 0.8f) }
             segs.forEachIndexed { si, s -> sample(s, rc.baseR * 3f).forEachIndexed { i, (p, _, _) -> bulb(rc, p, rc.baseR * 0.5f, colors.getOrNull(1) ?: Color.White, 0.7f, twinkle(rc, i + si * 50, seed)) } }
@@ -690,6 +713,4 @@ object Ambient {
         if (!rc.night) return
         drawRect(Brush.radialGradient(listOf(Color.Transparent, Color(0xFF02040C).copy(alpha = 0.55f * rc.glow)), Offset(rc.w / 2, rc.h * 0.55f), max(rc.w, rc.h) * 0.75f))
     }
-
-    @Suppress("unused") private fun abs0(f: Float) = abs(f)
 }

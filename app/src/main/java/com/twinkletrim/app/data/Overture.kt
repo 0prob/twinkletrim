@@ -41,13 +41,24 @@ object Overture {
 
     private val lock = Mutex()
     private var archive: Archive? = null
-    private val tiles = LinkedHashMap<Long, List<Feature>>()
+    private val tiles = LinkedHashMap<Long, List<Feature>>(16, 0.75f, true)
+    private val leafDirs = LinkedHashMap<Long, List<Entry>>(32, 0.75f, true)
 
     suspend fun building(p: LatLng): OvertureBuilding? = withContext(Dispatchers.IO) {
         val feats = tile(p) ?: return@withContext null
-        val hit = feats.firstOrNull { it.ring.size >= 3 && Geo.pointInPolygon(p, it.ring) }
-            ?: feats.filter { it.ring.size >= 3 }.minByOrNull { Geo.distanceM(p, Geo.centroid(it.ring)) }?.takeIf { Geo.distanceM(p, Geo.centroid(it.ring)) < 15 }
-            ?: return@withContext null
+        // Quick ~200 m lat/lng pre-filter skips >99% of buildings in a z14 tile before polygon math.
+        var insideHit: Feature? = null
+        var nearHit: Feature? = null; var nearDist = 15.0
+        for (f in feats) {
+            val ring = f.ring
+            if (ring.size < 3) continue
+            val r0 = ring[0]
+            if (kotlin.math.abs(p.lat - r0.lat) > 0.002 || kotlin.math.abs(p.lng - r0.lng) > 0.003) continue
+            if (Geo.pointInPolygon(p, ring)) { insideHit = f; break }
+            val d = Geo.distanceM(p, Geo.centroid(ring))
+            if (d < nearDist) { nearDist = d; nearHit = f }
+        }
+        val hit = insideHit ?: nearHit ?: return@withContext null
         val pr = hit.props
         val src = (pr["sources"] as? String)?.let { s ->
             Regex(""""dataset":"([^"]+)"[^}]*?"property":"/properties/height"|"property":"/properties/height"[^}]*?"dataset":"([^"]+)"""")
@@ -71,14 +82,20 @@ object Overture {
         var e: Entry? = null
         for (depth in 0..3) {
             val c = dir.lastOrNull { it.id <= id } ?: return null
-            if (c.run == 0L) { dir = directory(Http.range(a.url, a.leafOff + c.off, c.len)); continue }
+            if (c.run == 0L) {
+                dir = leafDirs[c.off] ?: directory(Http.range(a.url, a.leafOff + c.off, c.len)).also {
+                    leafDirs[c.off] = it
+                    while (leafDirs.size > 16) leafDirs.remove(leafDirs.keys.first())
+                }
+                continue
+            }
             if (c.id + c.run <= id) return null
             e = c; break
         }
         val raw = gunzip(Http.range(a.url, a.dataOff + (e ?: return null).off, e.len))
         val feats = decode(raw, x, y, n)
         tiles[id] = feats
-        while (tiles.size > 4) tiles.remove(tiles.keys.first())
+        while (tiles.size > 8) tiles.remove(tiles.keys.first())
         feats
     }
 
@@ -133,7 +150,7 @@ object Overture {
         fun varint(): Long { var s = 0; var r = 0L; while (true) { val c = b[i++].toInt() and 0xff; r = r or ((c and 0x7f).toLong() shl s); s += 7; if (c < 0x80) return r } }
         fun sub(): Reader { val l = varint().toInt(); val r = Reader(b, i, i + l); i += l; return r }
         fun skip(wt: Int) { when (wt) { 0 -> varint(); 1 -> i += 8; 2 -> i += varint().toInt(); 5 -> i += 4 } }
-        fun str(): String { val l = varint().toInt(); val s = String(b, i, l); i += l; return s }
+        fun str(): String { val l = varint().toInt(); val s = String(b, i, l, Charsets.UTF_8); i += l; return s }
         fun dbl(): Double { val v = ByteBuffer.wrap(b, i, 8).order(ByteOrder.LITTLE_ENDIAN).double; i += 8; return v }
         fun flt(): Double { val v = ByteBuffer.wrap(b, i, 4).order(ByteOrder.LITTLE_ENDIAN).float.toDouble(); i += 4; return v }
         fun packed(): List<Long> { val r = sub(); val out = ArrayList<Long>(); while (r.more()) out += r.varint(); return out }
@@ -166,7 +183,10 @@ object Overture {
             if (name != "building") continue
             return feats.map { (tags, geom) ->
                 val props = HashMap<String, Any?>()
-                for (j in 0 until tags.size - 1 step 2) props[keys[tags[j].toInt()]] = vals[tags[j + 1].toInt()]
+                for (j in 0 until tags.size - 1 step 2) {
+                    val ki = tags[j].toInt(); val vi = tags[j + 1].toInt()
+                    if (ki in keys.indices && vi in vals.indices) props[keys[ki]] = vals[vi]
+                }
                 Feature(props, ring(geom, tx, ty, n, extent))
             }
         }

@@ -12,11 +12,14 @@ import java.io.File
  */
 class CatalogRepository(private val context: Context) {
     private val json = Json { ignoreUnknownKeys = true }
-    @Volatile private var cached: DecorCatalog? = null
+    private class Cache(val catalog: DecorCatalog, val byId: Map<String, DecorItem>)
+    @Volatile private var cached: Cache? = null
 
-    fun catalog(): DecorCatalog = cached ?: synchronized(this) {
-        cached ?: load().also { cached = it }
+    private fun entry(): Cache = cached ?: synchronized(this) {
+        cached ?: load().let { Cache(it, it.items.associateBy { item -> item.id }) }.also { cached = it }
     }
+
+    fun catalog(): DecorCatalog = entry().catalog
 
     private fun load(): DecorCatalog {
         val bundled = context.assets.open("decor_catalog.json").bufferedReader().use { it.readText() }
@@ -33,8 +36,13 @@ class CatalogRepository(private val context: Context) {
     fun installOverride(text: String): Result<DecorCatalog> = runCatching {
         val parsed = json.decodeFromString(DecorCatalog.serializer(), text)
         require(parsed.items.isNotEmpty() && parsed.looks.isNotEmpty())
-        File(context.filesDir, "decor_catalog.json").writeText(text)
-        cached = parsed
+        val byId = parsed.items.associateBy { it.id }
+        require(parsed.looks.all { l -> l.layers.all { it.itemId in byId } }) { "Catalog look references unknown item" }
+        val target = File(context.filesDir, "decor_catalog.json")
+        val tmp = File(context.filesDir, "decor_catalog.json.tmp")
+        tmp.writeText(text)
+        if (!tmp.renameTo(target)) { target.writeText(text); tmp.delete() }
+        cached = Cache(parsed, byId)
         parsed
     }
 
@@ -52,7 +60,7 @@ class CatalogRepository(private val context: Context) {
         return installOverride(body).isSuccess
     }
 
-    fun item(id: String): DecorItem? = catalog().items.firstOrNull { it.id == id }
+    fun item(id: String): DecorItem? = entry().byId[id]
 
     fun itemsByCategory(category: String) = catalog().items.filter { it.category == category }
 }

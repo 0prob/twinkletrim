@@ -71,4 +71,13 @@ class GeoTest {
         assertEquals(listOf("example"), Geocoder.streetWords("4200 Example Ave, Anytown, CA"))
         assertEquals(listOf("oak"), Geocoder.streetWords("100 N Oak Pkwy, Austin, TX"))
     }
+
+    @Test
+    fun `mercY clamps polar latitudes and closestOnPolyline handles single point`() {
+        assertTrue(Geo.mercY(90.0).isFinite())
+        assertTrue(Geo.mercY(-90.0).isFinite())
+        val pt = LatLng(37.0, -122.0)
+        assertEquals(pt, Geo.closestOnPolyline(LatLng(37.1, -122.1), listOf(pt)))
+        assertEquals(0.0, Geo.extentAlong(emptyList(), pt, 0.0), 1e-9)
+    }
 }

@@ -30,7 +30,7 @@ object SharedLink {
     fun designLink(u: String): Target? {
         val path = runCatching { java.net.URI(u).path }.getOrNull() ?: return null
         if (path != "/h" || param(u, "look") == null) return null
-        val at = param(u, "ll")?.let { coordRx.find(it) }?.let { LatLng(it.groupValues[1].toDouble(), it.groupValues[2].toDouble()) }
+        val at = param(u, "ll")?.let { coordRx.find(it) }?.let { validLatLng(it.groupValues[1], it.groupValues[2]) }
         val a = param(u, "a")
         if (at == null && a.isNullOrBlank()) return null
         return Target(a, at, param(u, "look"), param(u, "hol"))
@@ -38,6 +38,18 @@ object SharedLink {
 
     private val urlRx = Regex("""https?://\S+""")
     private val coordRx = Regex("""^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$""")
+    private val pinRx = Regex("""!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)""")
+    private val placeRx = Regex("""/maps/(?:place|search|dir/[^/]*)/([^/@?]+)""")
+    private val placeAtRx = Regex("""/maps/(?:place|search)/(-?\d+\.\d+),\s*\+?(-?\d+\.\d+)""")
+    private val viewRx = Regex("""@(-?\d+\.\d+),(-?\d+\.\d+)""")
+    private val geoQAtRx = Regex("""^(-?\d+\.\d+),(-?\d+\.\d+)""")
+    private val addrRx = Regex("""^\s*\d+(?:-\d+)?[A-Za-z]?\s+\S+""")
+
+    private fun validLatLng(latS: String, lngS: String): LatLng? {
+        val lat = latS.toDoubleOrNull() ?: return null
+        val lng = lngS.toDoubleOrNull() ?: return null
+        return if (lat in -90.0..90.0 && lng in -180.0..180.0) LatLng(lat, lng) else null
+    }
 
     suspend fun parse(raw: String): Target? {
         val text = raw.trim()
@@ -55,15 +67,17 @@ object SharedLink {
     /** Pure URL parsing (no network): coordinates and/or place text from a Google Maps URL. */
     fun mapsUrl(u: String, label: String?): Target? {
         val d = decode(u)
-        val pin = Regex("""!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)""").find(d)?.let { LatLng(it.groupValues[1].toDouble(), it.groupValues[2].toDouble()) }
+        val pin = pinRx.find(d)?.let { validLatLng(it.groupValues[1], it.groupValues[2]) }
         val q = listOf("q", "query", "ll", "destination", "daddr").firstNotNullOfOrNull { param(u, it) }
-        val qAt = q?.let { coordRx.find(it) }?.let { LatLng(it.groupValues[1].toDouble(), it.groupValues[2].toDouble()) }
-        val place = Regex("""/maps/(?:place|search|dir/[^/]*)/([^/@?]+)""").find(u)?.groupValues?.get(1)?.let(::decode)
+        val qCoordMatch = q?.let { coordRx.find(it) }
+        val qAt = qCoordMatch?.let { validLatLng(it.groupValues[1], it.groupValues[2]) }
+        val qText = q?.takeIf { qCoordMatch == null }
+        val place = placeRx.find(u)?.groupValues?.get(1)?.let(::decode)
             ?.takeIf { coordRx.find(it) == null }
-        val placeAt = Regex("""/maps/(?:place|search)/(-?\d+\.\d+),\s*\+?(-?\d+\.\d+)""").find(d)?.let { LatLng(it.groupValues[1].toDouble(), it.groupValues[2].toDouble()) }
-        val view = Regex("""@(-?\d+\.\d+),(-?\d+\.\d+)""").find(d)?.let { LatLng(it.groupValues[1].toDouble(), it.groupValues[2].toDouble()) }
-        val text = listOfNotNull(place, q?.takeIf { qAt == null }, label).firstOrNull { looksLikeAddress(it) }
-            ?: place ?: q?.takeIf { qAt == null } ?: label
+        val placeAt = placeAtRx.find(d)?.let { validLatLng(it.groupValues[1], it.groupValues[2]) }
+        val view = viewRx.find(d)?.let { validLatLng(it.groupValues[1], it.groupValues[2]) }
+        val text = listOfNotNull(place, qText, label).firstOrNull { looksLikeAddress(it) }
+            ?: place ?: qText ?: label
         val at = pin ?: qAt ?: placeAt ?: (if (text == null) view else null)
         return if (at == null && text == null) null else Target(text, at)
     }
@@ -71,9 +85,9 @@ object SharedLink {
     private fun geo(uri: String): Target? {
         val body = uri.substringAfter(':')
         val coords = coordRx.find(body.substringBefore('?').substringBefore(';'))
-            ?.let { LatLng(it.groupValues[1].toDouble(), it.groupValues[2].toDouble()) }?.takeIf { it.lat != 0.0 || it.lng != 0.0 }
+            ?.let { validLatLng(it.groupValues[1], it.groupValues[2]) }?.takeIf { it.lat != 0.0 || it.lng != 0.0 }
         val q = param("geo:x?" + body.substringAfter('?', ""), "q")
-        val qAt = q?.let { Regex("""^(-?\d+\.\d+),(-?\d+\.\d+)""").find(it) }?.let { LatLng(it.groupValues[1].toDouble(), it.groupValues[2].toDouble()) }
+        val qAt = q?.let { geoQAtRx.find(it) }?.let { validLatLng(it.groupValues[1], it.groupValues[2]) }
         val qText = q?.takeIf { qAt == null } ?: q?.substringAfter('(', "")?.substringBefore(')')?.takeIf { it.isNotBlank() }
         val at = qAt ?: coords
         return if (at == null && qText == null) null else Target(qText, at)
@@ -88,5 +102,5 @@ object SharedLink {
     private fun decode(s: String) = runCatching { URLDecoder.decode(s, "UTF-8") }.getOrDefault(s)
 
     /** "4200 Example Ave, …" or "123-45 Queens Blvd, …" style: starts with a house number followed by a word. */
-    fun looksLikeAddress(s: String) = Regex("""^\s*\d+(?:-\d+)?[A-Za-z]?\s+\S+""").containsMatchIn(s)
+    fun looksLikeAddress(s: String) = addrRx.containsMatchIn(s)
 }

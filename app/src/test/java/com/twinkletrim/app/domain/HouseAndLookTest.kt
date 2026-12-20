@@ -140,4 +140,23 @@ class HouseAndLookTest {
         val door = h.doors.first(); val cx = (door.pts[0].x + door.pts[1].x) / 2
         assertEquals(-25f + .485f * 50f, cx, .5f)
     }
+
+    @Test
+    fun `LookEngine estimate tracks layer indices and avoids duplicate merged surface names`() {
+        val item = com.twinkletrim.app.data.DecorItem(
+            id = "c9", name = "C9", category = "ROOFLINE", description = "", whyBuy = "",
+            priceUsd = 20.0, unit = "strand", coverageFt = 25.0, watts = 5.0, lifespanSeasons = 5,
+            mount = "", searchQuery = "", render = com.twinkletrim.app.data.RenderSpec("STRING"), colors = listOf("#FFF"),
+        )
+        val look = DecorLook(
+            id = "dup", name = "Dup", tagline = "", description = "", palette = emptyList(), budgetTier = 1,
+            architectures = emptyList(), houseColors = emptyList(),
+            layers = listOf(LookLayer("c9", "ROOFLINE"), LookLayer("c9", "ROOFLINE"), LookLayer("c9", "PORCH")),
+        )
+        val m = Measured(30.0, 20.0, 15.0, emptyList(), 17.0, emptyList(), 0, 0, 0, true, true)
+        val est = LookEngine.estimate({ if (it == "c9") item else null }, look, m)
+        assertEquals(1, est.lines.size)
+        assertEquals(listOf(0, 1, 2), est.lines[0].layers)
+        assertEquals("roofline, porch", est.lines[0].surface)
+    }
 }

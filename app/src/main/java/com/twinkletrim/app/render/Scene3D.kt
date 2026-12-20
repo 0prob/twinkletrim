@@ -15,7 +15,6 @@ import com.twinkletrim.app.data.P
 import com.twinkletrim.app.data.Rect
 import kotlin.math.cos
 import kotlin.math.floor
-import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
@@ -82,6 +81,7 @@ object Scene3D {
     private val duskSky = listOf(Color(0xFF1C1F5C), Color(0xFF5A3A7E), Color(0xFFE0896A))
     private val nightSky = listOf(Color(0xFF0B0E2A), Color(0xFF1C1F5C), Color(0xFF2B1D4E))
     private val shrubGreens = listOf(0xFF1F4D2B.toInt(), 0xFF2D6A3A.toInt(), 0xFF173D22.toInt())
+    private val fireworkPalette = listOf(Color(0xFFFF3B3B), Color(0xFFFFFFFF), Color(0xFF4D7BFF), Color(0xFFFFD34D))
 
     fun shade(c: Int, k: Float, a: Ambience): Color {
         val base = Color(c)
@@ -130,7 +130,7 @@ object Scene3D {
                     val y = (0.06f + hashF(i, 23) * 0.3f) * size.height + sin(t * 1.7f + i * 2f) * size.height * 0.02f
                     val span = size.width * (0.018f + hashF(i, 24) * 0.012f)
                     val flap = sin(t * 9f + i * 1.3f) * span * 0.45f
-                    scratchPath.reset()
+                    scratchPath.rewind()
                     scratchPath.moveTo(x - span, y - flap); scratchPath.quadraticTo(x - span * 0.5f, y + span * 0.1f, x, y)
                     scratchPath.quadraticTo(x + span * 0.5f, y + span * 0.1f, x + span, y - flap)
                     scratchPath.quadraticTo(x + span * 0.45f, y + span * 0.35f, x, y + span * 0.18f)
@@ -140,7 +140,6 @@ object Scene3D {
             }
             "FIREWORKS" -> {
                 if (a == Ambience.DAY) return@with
-                val palette = listOf(Color(0xFFFF3B3B), Color(0xFFFFFFFF), Color(0xFF4D7BFF), Color(0xFFFFD34D))
                 for (i in 0 until 4) {
                     val period = 3.2f + hashF(i, 31) * 1.6f
                     val cycle = floor((t + hashF(i, 32) * period) / period).toInt()
@@ -149,7 +148,7 @@ object Scene3D {
                     val cx = (0.12f + hashF(cycle * 7 + i, 33) * 0.76f) * size.width
                     val cy = (0.07f + hashF(cycle * 7 + i, 34) * 0.2f) * size.height
                     val r = size.width * 0.11f * kotlin.math.sqrt(k / 0.55f)
-                    val col = palette[(cycle + i) % palette.size]
+                    val col = fireworkPalette[(cycle + i) % fireworkPalette.size]
                     val alpha = (1f - k / 0.55f).coerceIn(0f, 1f)
                     for (s in 0 until 22) {
                         val ang = s * 6.283f / 22 + hashF(i, 35)
@@ -269,7 +268,7 @@ object Scene3D {
                 val y0 = .18f + k * .26f; val y1 = y0 + .42f
                 val w = rpx * (1f - k * .27f)
                 val base = pj.project(tr.base + V3(0f, tr.h * y0, 0f)); val apex = if (k == 2) top else pj.project(tr.base + V3(0f, tr.h * min(1f, y1), 0f))
-                scratchPath.reset(); scratchPath.moveTo(base.x - w, base.y); scratchPath.lineTo(base.x + w, base.y); scratchPath.lineTo(apex.x, apex.y); scratchPath.close()
+                scratchPath.rewind(); scratchPath.moveTo(base.x - w, base.y); scratchPath.lineTo(base.x + w, base.y); scratchPath.lineTo(apex.x, apex.y); scratchPath.close()
                 drawPath(scratchPath, shade(0xFF1E4A2E.toInt(), .9f + .08f * k, a))
                 if (snow) drawLine(Color.White.copy(alpha = if (a == Ambience.DAY) .7f else .25f), Offset(base.x - w * .8f, base.y - 1f), Offset(base.x + w * .8f, base.y - 1f), max(1f, rpx * .06f))
             }
@@ -323,7 +322,8 @@ object Scene3D {
                     drawLine(shade(trim, 1.02f, a), hdrL, hdrR, max(1.5f, px * 0.22f), StrokeCap.Butt)
                 }
                 if (a != Ambience.DAY) {
-                    val c = Offset(pts.map { it.x }.average().toFloat(), pts.map { it.y }.average().toFloat())
+                    var sx = 0f; var sy = 0f; for (pt in pts) { sx += pt.x; sy += pt.y }
+                    val c = Offset(sx / pts.size, sy / pts.size)
                     val r = (pts[0] - pts[2]).getDistance() * 1.1f
                     drawCircle(Brush.radialGradient(listOf(Color(0xFFFFB866).copy(alpha = 0.22f), Color.Transparent), c, r), r, c, blendMode = BlendMode.Plus)
                 }
@@ -345,8 +345,9 @@ object Scene3D {
                     poly(this, subQuad(0.54f, 0.25f, 0.9f, 0.88f), liteCol)
                     drawLine(jamb, mid(pts[0], pts[1]), mid(pts[3], pts[2]), max(1.2f, px * 0.16f))
                 } else {
-                    poly(this, subQuad(0.22f, 0.56f, 0.78f, 0.88f), liteCol)
-                    outline(this, subQuad(0.22f, 0.56f, 0.78f, 0.88f), jamb, max(0.8f, px * 0.08f))
+                    val lite = subQuad(0.22f, 0.56f, 0.78f, 0.88f)
+                    poly(this, lite, liteCol)
+                    outline(this, lite, jamb, max(0.8f, px * 0.08f))
                     outline(this, subQuad(0.22f, 0.12f, 0.46f, 0.46f), Color.Black.copy(alpha = 0.28f), max(0.8f, px * 0.08f))
                     outline(this, subQuad(0.54f, 0.12f, 0.78f, 0.46f), Color.Black.copy(alpha = 0.28f), max(0.8f, px * 0.08f))
                     val k = pts[1] + (pts[2] - pts[1]) * 0.45f + (pts[0] - pts[1]) * 0.15f
@@ -359,10 +360,13 @@ object Scene3D {
                 val cols = if (wPx / hPx > 1.55f) 4 else 2
                 // Top carriage-style window row
                 val paneCol = if (a == Ambience.DAY) Color(0xFF4F667E) else Color(0xFFFFCE85).copy(alpha = 0.55f)
+                val paneBorder = shade(0xFFB0ABA0.toInt(), 1f, a)
+                val paneStroke = max(0.7f, px * 0.07f)
                 for (c in 0 until cols) {
                     val u0 = (c + 0.16f) / cols; val u1 = (c + 0.84f) / cols
-                    poly(this, subQuad(u0, 0.79f, u1, 0.92f), paneCol)
-                    outline(this, subQuad(u0, 0.79f, u1, 0.92f), shade(0xFFB0ABA0.toInt(), 1f, a), max(0.7f, px * 0.07f))
+                    val pane = subQuad(u0, 0.79f, u1, 0.92f)
+                    poly(this, pane, paneCol)
+                    outline(this, pane, paneBorder, paneStroke)
                 }
                 // Raised panels on lower 3 sections
                 val panelEdge = shade(0xFFC5C0B6.toInt(), 1f, a)
@@ -416,7 +420,6 @@ object Scene3D {
         ds.drawPath(scratchPath, color, style = Stroke(w))
     }
     private fun mid(a: Offset, b: Offset) = Offset((a.x + b.x) / 2, (a.y + b.y) / 2)
-    @Suppress("unused") private fun dist(a: Offset, b: Offset) = hypot(a.x - b.x, a.y - b.y)
 
     fun hashF(i: Int, s: Int): Float {
         var x = i * 73856093 xor s * 19349663

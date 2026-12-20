@@ -49,14 +49,21 @@ interface FacadeReader {
 
 /** What every façade reader is asked, and the exact JSON shape the app parses (the backend keeps a copy). */
 object FacadeSpec {
-    fun jpegBase64(image: Bitmap): String =
-        Base64.encodeToString(ByteArrayOutputStream().also { scaled(image).compress(Bitmap.CompressFormat.JPEG, 88, it) }.toByteArray(), Base64.NO_WRAP)
+    fun jpegBase64(image: Bitmap): String {
+        val src = scaled(image)
+        val bytes = try {
+            ByteArrayOutputStream().also { src.compress(Bitmap.CompressFormat.JPEG, 88, it) }.toByteArray()
+        } finally {
+            if (src !== image) src.recycle()
+        }
+        return Base64.encodeToString(bytes, Base64.NO_WRAP)
+    }
 
     private fun scaled(b: Bitmap): Bitmap {
         val max = 1280
         if (b.width <= max && b.height <= max) return b
         val s = max.toFloat() / maxOf(b.width, b.height)
-        return Bitmap.createScaledBitmap(b, (b.width * s).toInt(), (b.height * s).toInt(), true)
+        return Bitmap.createScaledBitmap(b, (b.width * s).toInt().coerceAtLeast(1), (b.height * s).toInt().coerceAtLeast(1), true)
     }
 
     fun prompt(context: String) = """

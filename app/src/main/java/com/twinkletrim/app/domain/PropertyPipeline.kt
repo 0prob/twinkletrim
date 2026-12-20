@@ -176,8 +176,8 @@ class PropertyPipeline(private val settings: Settings) {
                 (cur?.building == null || (cur.building.houseNumber == null && r.building.houseNumber != null))
             if (upgradeBuilding) {
                 osm = r
-                val keepColor = profile.bodyColor; val keepSrc = profile.sources
-                profile = build().copy(bodyColor = keepColor, colorFamily = family(keepColor), sources = keepSrc)
+                val keepColor = profile.bodyColor
+                profile = build().copy(bodyColor = keepColor, colorFamily = family(keepColor))
             } else if (cur != null && (cur !== r) && (r.driveways.isNotEmpty() || r.entrances.isNotEmpty() || r.outbuildings.isNotEmpty() || r.trees.isNotEmpty() || cur.nearestStreetPoint == null || cur.streets.isEmpty() || (cur.building?.houseNumber == null && r.ambiguous))) {
                 osm = cur.copy(
                     nearestStreetPoint = cur.nearestStreetPoint ?: r.nearestStreetPoint,
@@ -186,8 +186,8 @@ class PropertyPipeline(private val settings: Settings) {
                     ambiguous = cur.ambiguous || (cur.building?.houseNumber == null && r.ambiguous),
                     driveways = r.driveways, entrances = r.entrances, outbuildings = r.outbuildings, trees = r.trees,
                 )
-                val keepColor = profile.bodyColor; val keepSrc = profile.sources
-                profile = build().copy(bodyColor = keepColor, colorFamily = family(keepColor), sources = keepSrc)
+                val keepColor = profile.bodyColor
+                profile = build().copy(bodyColor = keepColor, colorFamily = family(keepColor))
             }
             emit()
         }
@@ -253,7 +253,7 @@ class PropertyPipeline(private val settings: Settings) {
     /** Set the story count; a style that was only guessed from the old count is re-guessed. */
     fun withStories(p: HouseProfile, n: Int): HouseProfile {
         if (n == p.stories) return p
-        val reguess = p.kind == BuildingKind.HOUSE && p.architecture == guessArch(p.stories, p.yearBuilt, p.roofType)
+        val reguess = !p.styleKnown && p.kind == BuildingKind.HOUSE && p.architecture == guessArch(p.stories, p.yearBuilt, p.roofType)
         return p.copy(stories = n, architecture = if (reguess) guessArch(n, p.yearBuilt, p.roofType) else p.architecture)
     }
 
@@ -295,9 +295,7 @@ class PropertyPipeline(private val settings: Settings) {
             widthFt = max(solar.bboxW, solar.bboxH) * Geo.M_TO_FT * 0.92; depthFt = minOf(solar.bboxW, solar.bboxH) * Geo.M_TO_FT * 0.92
         }
         // real outline area (a bounding box overstates L-shapes and angled lots several-fold)
-        val footprintSqft = b?.outline?.takeIf { it.size >= 3 }?.let { o -> val o0 = o.first(); val pts = o.map { Geo.enu(o0, it) }
-            kotlin.math.abs(pts.indices.sumOf { i -> val u = pts[i]; val v = pts[(i + 1) % pts.size]; u.first * v.second - v.first * u.second }) / 2 * 10.7639
-        } ?: (widthFt * depthFt)
+        val footprintSqft = b?.outline?.takeIf { it.size >= 3 }?.let { Geo.polygonAreaM2(it) * 10.7639 } ?: (widthFt * depthFt)
         val kind = BuildingKind.of(b?.buildingType, rec?.propertyType, footprintSqft, b?.levels)
         val known = rec?.floors ?: b?.levels ?: b?.heightM?.let { h ->
             // height = ground to roof top, so a pitched house roof counts too
@@ -447,7 +445,8 @@ class PropertyPipeline(private val settings: Settings) {
             val dx = b.first - a.first; val dy = b.second - a.second; val l = dx * dx + dy * dy
             val t = if (l < 1e-9) 0.0 else (((p.first - a.first) * dx + (p.second - a.second) * dy) / l).coerceIn(0.0, 1.0)
             kotlin.math.hypot(p.first - a.first - t * dx, p.second - a.second - t * dy) }
-        val inside = { p: Pair<Double, Double> -> Geo.pointInPolygon(LatLng(p.second, p.first), pts.map { LatLng(it.second, it.first) }) }
+        val ptsPoly = pts.map { LatLng(it.second, it.first) }
+        val inside = { p: Pair<Double, Double> -> Geo.pointInPolygon(LatLng(p.second, p.first), ptsPoly) }
 
         val shedB = osm.outbuildings.mapNotNull { ob -> val sp = ob.outline.map(::uv)
             if (sp.size < 3 || sp.minOf { q -> kotlin.math.hypot(q.first, q.second) } > 120) null else ob to sp }
@@ -521,11 +520,12 @@ class PropertyPipeline(private val settings: Settings) {
 
         /** Median colour of the lower-middle of a street photo, where the façade usually sits. */
         fun sampleBodyColor(b: Bitmap): Int? {
-            val rs = ArrayList<Int>(); val gs = ArrayList<Int>(); val bs = ArrayList<Int>()
+            val rs = ArrayList<Int>(192); val gs = ArrayList<Int>(192); val bs = ArrayList<Int>(192)
+            val hsv = FloatArray(3)
             for (yi in 0 until 12) for (xi in 0 until 16) {
                 val x = (b.width * (0.3f + 0.4f * xi / 15f)).toInt(); val y = (b.height * (0.45f + 0.25f * yi / 11f)).toInt()
                 val c = b.getPixel(x.coerceIn(0, b.width - 1), y.coerceIn(0, b.height - 1))
-                val hsv = FloatArray(3); Color.colorToHSV(c, hsv)
+                Color.colorToHSV(c, hsv)
                 if (hsv[1] > 0.5f && hsv[0] in 70f..170f) continue // skip foliage
                 rs += Color.red(c); gs += Color.green(c); bs += Color.blue(c)
             }

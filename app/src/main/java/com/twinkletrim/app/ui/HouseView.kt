@@ -88,7 +88,7 @@ fun HouseView(
                     )
                 }
             }
-            .pointerInput(scene.profile.address, mode) {
+            .pointerInput(scene.profile.address, mode, isPhoto) {
                 detectTapGestures(onDoubleTap = {
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     val from = if (!touched) cam.copy(yaw = autoYaw[0]) else cam

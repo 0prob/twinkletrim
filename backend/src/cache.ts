@@ -16,6 +16,7 @@ interface Entry { value: string; expires: number }
 export interface Store {
   get(key: string): Promise<Entry | undefined>;
   set(key: string, e: Entry): Promise<void>;
+  delete?(key: string): Promise<void>;
 }
 
 export class MemoryStore implements Store {
@@ -32,6 +33,9 @@ export class MemoryStore implements Store {
     this.map.set(key, e);
     if (this.map.size > this.max) this.map.delete(this.map.keys().next().value!);
   }
+  async delete(key: string) {
+    this.map.delete(key);
+  }
 }
 
 /**
@@ -39,24 +43,26 @@ export class MemoryStore implements Store {
  * (gcloud firestore fields ttls update expiresAt --collection-group=cache) so old entries delete themselves.
  */
 export class FirestoreStore implements Store {
-  private col: Promise<CollectionReference>;
+  private init: Promise<{ col: CollectionReference; Timestamp: typeof Timestamp }>;
   constructor(collection = "cache") {
-    this.col = (async () => {
+    this.init = (async () => {
       const { initializeApp, getApps } = await import("firebase-admin/app");
-      const { getFirestore } = await import("firebase-admin/firestore");
+      const { getFirestore, Timestamp } = await import("firebase-admin/firestore");
       if (getApps().length === 0) initializeApp();
-      return getFirestore().collection(collection);
+      return { col: getFirestore().collection(collection), Timestamp };
     })();
   }
   async get(key: string) {
-    const d = await (await this.col).doc(key).get();
+    const { col } = await this.init;
+    const d = await col.doc(key).get();
     if (!d.exists) return undefined;
-    const x = d.data()!;
-    return { value: x.value as string, expires: (x.expiresAt as Timestamp).toMillis() };
+    const x = d.data();
+    if (!x || typeof x.value !== "string" || typeof x.expiresAt?.toMillis !== "function") return undefined;
+    return { value: x.value, expires: (x.expiresAt as Timestamp).toMillis() };
   }
   async set(key: string, e: Entry) {
-    const fs = await import("firebase-admin/firestore");
-    await (await this.col).doc(key).set({ value: e.value, expiresAt: fs.Timestamp.fromMillis(e.expires) });
+    const { col, Timestamp } = await this.init;
+    await col.doc(key).set({ value: e.value, expiresAt: Timestamp.fromMillis(e.expires) });
   }
 }
 
@@ -72,9 +78,13 @@ export function ttlMs(kind: Kind, value: unknown): number {
   return value == null ? 30 * DAY : 90 * DAY;
 }
 
-/** "12  Main St., Springfield" and "12 main st springfield" are the same house. */
+/**
+ * Case and spacing only: "12  Main St, Springfield" and "12 main st, springfield" are one key. Punctuation is
+ * kept because RentCast parses on commas; the caller sends this exact string upstream, so a cache key always
+ * names exactly the request that filled it (no two inputs RentCast reads differently can share an entry).
+ */
 export function normalizeAddress(a: string): string {
-  return a.toLowerCase().replace(/[.,#]/g, " ").replace(/\s+/g, " ").trim();
+  return a.toLowerCase().replace(/\s+/g, " ").trim();
 }
 
 export function keyFor(kind: Kind, ...parts: string[]): string {
@@ -97,18 +107,30 @@ export class ResultCache {
    * check there doesn't count cache hits. A store that fails is skipped: the cache never breaks a request.
    */
   async get<T>(kind: Kind, key: string, compute: () => Promise<T>, onMiss: () => void = () => {}): Promise<T> {
-    for (let i = 0; i < this.stores.length; i++) {
-      const e = await this.stores[i].get(key).catch(() => undefined);
-      if (e && e.expires > this.now()) {
-        this.hits++;
-        for (let j = 0; j < i; j++) await this.stores[j].set(key, e).catch(() => {}); // warm the faster tiers
-        return JSON.parse(e.value) as T;
-      }
-    }
     const running = this.inflight.get(key);
     if (running) return running as Promise<T>;
-    this.misses++;
+    for (let i = 0; i < this.stores.length; i++) {
+      const e = await this.stores[i].get(key).catch(() => undefined);
+      if (!e) continue;
+      if (e.expires <= this.now()) {
+        await this.stores[i].delete?.(key).catch(() => {});
+        continue;
+      }
+      let parsed: T;
+      try {
+        parsed = JSON.parse(e.value) as T;
+      } catch {
+        await this.stores[i].delete?.(key).catch(() => {});
+        continue;
+      }
+      this.hits++;
+      for (let j = 0; j < i; j++) await this.stores[j].set(key, e).catch(() => {}); // warm the faster tiers
+      return parsed;
+    }
+    const runningAfterStores = this.inflight.get(key);
+    if (runningAfterStores) return runningAfterStores as Promise<T>;
     onMiss();
+    this.misses++;
     const p = compute().then(async (v) => {
       const e = { value: JSON.stringify(v ?? null), expires: this.now() + ttlMs(kind, v) };
       await Promise.all(this.stores.map((s) => s.set(key, e).catch((err) => console.warn("cache write failed:", (err as Error).message))));
@@ -120,7 +142,9 @@ export class ResultCache {
 }
 
 export function cacheFromEnv(env = process.env): ResultCache {
-  const stores: Store[] = [new MemoryStore(Number(env.CACHE_MEMORY_ENTRIES ?? 5000))];
+  const n = Number(env.CACHE_MEMORY_ENTRIES);
+  const max = Number.isInteger(n) && n > 0 ? n : 5000;
+  const stores: Store[] = [new MemoryStore(max)];
   if (env.CACHE_STORE === "firestore") stores.push(new FirestoreStore());
   return new ResultCache(stores);
 }

@@ -30,7 +30,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         if (savedInstanceState == null) handle(intent)
-        com.twinkletrim.app.data.SeasonReminder.schedule(this)
+        com.twinkletrim.app.data.SeasonReminder.schedule(this, vm.holidays)
     }
 
     /**

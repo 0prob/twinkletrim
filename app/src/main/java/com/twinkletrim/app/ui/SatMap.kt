@@ -61,7 +61,10 @@ class SatMapState(center: LatLng, zoom: Double) {
 
     companion object {
         fun wx(lng: Double) = (lng + 180.0) / 360.0
-        fun wy(lat: Double) = (1 - ln(tan(Math.toRadians(lat)) + 1 / kotlin.math.cos(Math.toRadians(lat))) / PI) / 2
+        fun wy(lat: Double): Double {
+            val cl = Math.toRadians(lat.coerceIn(-85.05112878, 85.05112878))
+            return (1 - ln(tan(cl) + 1 / kotlin.math.cos(cl)) / PI) / 2
+        }
         fun lng(x: Double) = x * 360.0 - 180.0
         fun lat(y: Double) = Math.toDegrees(atan(sinh(PI * (1 - 2 * y))))
     }
@@ -78,14 +81,21 @@ private const val PLACES = "https://server.arcgisonline.com/ArcGIS/rest/services
 private object TileCache {
     val tiles = mutableStateMapOf<String, ImageBitmap>()
     private val loading = HashSet<String>()
+    private val failedAt = HashMap<String, Long>()
     private val order = ArrayDeque<String>()
     fun get(key: String, url: String, scope: CoroutineScope): ImageBitmap? {
         tiles[key]?.let { return it }
+        val now = System.currentTimeMillis()
+        failedAt[key]?.let { if (now - it < 30_000L) return null else failedAt.remove(key) }
         if (loading.add(key)) scope.launch {
             try {
-                Http.getBitmap(url)?.asImageBitmap()?.let { b ->
-                    tiles[key] = b; order.addLast(key)
+                val bmp = Http.getBitmap(url)?.asImageBitmap()
+                if (bmp != null) {
+                    tiles[key] = bmp; order.addLast(key)
                     while (order.size > 260) tiles.remove(order.removeFirst())
+                } else {
+                    if (failedAt.size > 256) failedAt.clear()
+                    failedAt[key] = System.currentTimeMillis()
                 }
             } finally {
                 loading.remove(key)
@@ -122,7 +132,8 @@ fun SatMap(
         val before = toLatLng(f)
         state.zoom = (state.zoom + log2(factor)).coerceIn(2.0, 21.0)
         val after = toLatLng(f) // keep the point under the fingers fixed
-        state.cx += SatMapState.wx(before.lng) - SatMapState.wx(after.lng); state.cy += SatMapState.wy(before.lat) - SatMapState.wy(after.lat)
+        state.cx = (state.cx + SatMapState.wx(before.lng) - SatMapState.wx(after.lng)).coerceIn(0.0, 1.0)
+        state.cy = (state.cy + SatMapState.wy(before.lat) - SatMapState.wy(after.lat)).coerceIn(0.0, 1.0)
     }
     Box(modifier.onSizeChanged { w = it.width.toDouble(); h = it.height.toDouble() }
         .pointerInput(state) {
@@ -149,6 +160,7 @@ fun SatMap(
                 onTap(ll, shapes.lastOrNull { it.outline.size >= 3 && Geo.pointInPolygon(ll, it.outline) })
             }
         }) {
+        val scratchPath = remember { Path() }
         Canvas(Modifier.fillMaxSize()) {
             drawRect(Color(0xFF0B0E2A))
             val pz = state.zoom + log2(dens)
@@ -156,13 +168,32 @@ fun SatMap(
             drawLayer(IMAGERY, tz, state, dens, scope, "i")
             if (state.zoom < 15.5) drawLayer(PLACES, tz.coerceAtMost(16), state, dens, scope, "p")
             if (state.zoom >= 12) drawLayer(ROADS, tz.coerceAtMost(19), state, dens, scope, "r")
-            for (sh in shapes.sortedBy { it.selected }) {
-                if (sh.outline.size < 3) continue
-                val pts = sh.outline.map(::toScreen)
-                val path = Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) }; close() }
-                if (sh.selected) { drawPath(path, Gold.copy(alpha = 0.28f)); drawPath(path, Gold, style = Stroke(2.5.dp.toPx())) }
-                else { drawPath(path, Color.White.copy(alpha = 0.10f)); drawPath(path, Color.White.copy(alpha = 0.75f), style = Stroke(1.4.dp.toPx())) }
+            val selStroke = Stroke(2.5.dp.toPx())
+            val normStroke = Stroke(1.4.dp.toPx())
+            val wp = worldPx(); val hw = size.width / 2; val hh = size.height / 2
+            val pad = 40f
+            fun drawPass(selectedPass: Boolean) {
+                for (sh in shapes) {
+                    if (sh.selected != selectedPass || sh.outline.size < 3) continue
+                    var minX = Float.POSITIVE_INFINITY; var maxX = Float.NEGATIVE_INFINITY
+                    var minY = Float.POSITIVE_INFINITY; var maxY = Float.NEGATIVE_INFINITY
+                    scratchPath.rewind()
+                    for (i in sh.outline.indices) {
+                        val ll = sh.outline[i]
+                        val sx = ((SatMapState.wx(ll.lng) - state.cx) * wp + hw).toFloat()
+                        val sy = ((SatMapState.wy(ll.lat) - state.cy) * wp + hh).toFloat()
+                        if (sx < minX) minX = sx; if (sx > maxX) maxX = sx
+                        if (sy < minY) minY = sy; if (sy > maxY) maxY = sy
+                        if (i == 0) scratchPath.moveTo(sx, sy) else scratchPath.lineTo(sx, sy)
+                    }
+                    if (maxX < -pad || minX > size.width + pad || maxY < -pad || minY > size.height + pad) continue
+                    scratchPath.close()
+                    if (selectedPass) { drawPath(scratchPath, Gold.copy(alpha = 0.28f)); drawPath(scratchPath, Gold, style = selStroke) }
+                    else { drawPath(scratchPath, Color.White.copy(alpha = 0.10f)); drawPath(scratchPath, Color.White.copy(alpha = 0.75f), style = normStroke) }
+                }
             }
+            drawPass(false)
+            drawPass(true)
         }
         val uri = androidx.compose.ui.platform.LocalUriHandler.current
         Text("Powered by Esri · Esri, Vantor, Earthstar Geographics, GIS User Community · Esri, HERE, Garmin · © OpenStreetMap contributors",

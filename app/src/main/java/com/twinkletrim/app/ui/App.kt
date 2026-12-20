@@ -114,8 +114,7 @@ fun TwinkleTrimApp(vm: MainViewModel) {
     }
     fun fix() = scope.launch {
         vm.busy = true
-        val p = currentLocation(ctx)
-        vm.busy = false
+        val p = try { currentLocation(ctx) } finally { vm.busy = false }
         when {
             p == null -> vm.error = "Location unavailable"
             !p.second -> vm.error = "Turn on Precise location for TwinkleTrim"
@@ -419,7 +418,15 @@ private fun loadBitmap(ctx: Context, uri: Uri): android.graphics.Bitmap? = runCa
     if (Build.VERSION.SDK_INT >= 28) ImageDecoder.decodeBitmap(ImageDecoder.createSource(ctx.contentResolver, uri)) { d, info, _ ->
         d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
         val m = maxOf(info.size.width, info.size.height); if (m > 1600) d.setTargetSampleSize(m / 1600 + 1)
-    } else @Suppress("DEPRECATION") android.provider.MediaStore.Images.Media.getBitmap(ctx.contentResolver, uri)
+    } else {
+        val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        ctx.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, bounds) }
+        val m = maxOf(bounds.outWidth, bounds.outHeight)
+        var sample = 1
+        while (m / sample > 1600) sample *= 2
+        val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
+        ctx.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, opts) }
+    }
 }.getOrNull()
 
 /**
@@ -444,9 +451,9 @@ private suspend fun currentLocation(ctx: Context): Pair<LatLng, Boolean>? {
     for (prov in providers) {
         val loc = withTimeoutOrNull(if (prov == LocationManager.NETWORK_PROVIDER) 8_000 else 15_000) {
             suspendCancellableCoroutine { cont ->
-                val cancel = androidx.core.os.CancellationSignal()
+                val cancel = android.os.CancellationSignal()
                 cont.invokeOnCancellation { cancel.cancel() }
-                LocationManagerCompat.getCurrentLocation(lm, prov, cancel, ContextCompat.getMainExecutor(ctx)) { cont.resume(it) }
+                LocationManagerCompat.getCurrentLocation(lm, prov, cancel, ContextCompat.getMainExecutor(ctx)) { if (cont.isActive) cont.resume(it) }
             }
         }
         if (loc != null) return LatLng(loc.latitude, loc.longitude) to precise
@@ -461,14 +468,31 @@ private suspend fun currentLocation(ctx: Context): Pair<LatLng, Boolean>? {
 private suspend fun share(ctx: Context, vm: MainViewModel, frame: suspend () -> android.graphics.Bitmap) {
     val dir = File(ctx.cacheDir, "shared").apply { mkdirs() }
     val first = frame()
-    val clip = runCatching {
-        val c = ShareClip(File(dir, "twinkletrim.mp4"), first.width, first.height)
-        c.add(first)
-        repeat(35) { delay(1000L / 12); c.add(frame()) }
-        c.finish()
-    }.getOrNull()
-    val file = clip ?: kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-        File(dir, "twinkletrim.jpg").also { f -> f.outputStream().use { first.compress(android.graphics.Bitmap.CompressFormat.JPEG, 92, it) } }
+    val clip = try {
+        var c: ShareClip? = null
+        try {
+            c = ShareClip(File(dir, "twinkletrim.mp4"), first.width, first.height)
+            c.add(first)
+            repeat(35) {
+                delay(1000L / 12)
+                val f = frame()
+                try { c.add(f) } finally { if (f !== first) f.recycle() }
+            }
+            c.finish()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            c?.release(); throw e
+        } catch (_: Throwable) {
+            c?.release(); null
+        }
+    } finally {
+        // first is still needed below if falling back to JPEG
+    }
+    val file = try {
+        clip ?: kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            File(dir, "twinkletrim.jpg").also { f -> f.outputStream().use { first.compress(android.graphics.Bitmap.CompressFormat.JPEG, 92, it) } }
+        }
+    } finally {
+        first.recycle()
     }
     val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", file)
     val p = vm.scene.profile

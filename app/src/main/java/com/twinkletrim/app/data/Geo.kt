@@ -31,12 +31,17 @@ object Geo {
     /** Planar area of [poly] in square meters (shoelace in local ENU). */
     fun polygonAreaM2(poly: List<LatLng>): Double {
         if (poly.size < 3) return 0.0
-        val o = poly.first()
-        val pts = poly.map { enu(o, it) }
+        val o = poly[0]
+        val cosLat = cos(Math.toRadians(o.lat))
+        val rad = Math.PI / 180.0
         var sum = 0.0
-        for (i in pts.indices) {
-            val a = pts[i]; val b = pts[(i + 1) % pts.size]
-            sum += a.first * b.second - b.first * a.second
+        var ax = 0.0; var ay = 0.0
+        for (i in 1 until poly.size) {
+            val b = poly[i]
+            val bx = (b.lng - o.lng) * rad * R * cosLat
+            val by = (b.lat - o.lat) * rad * R
+            sum += ax * by - bx * ay
+            ax = bx; ay = by
         }
         return kotlin.math.abs(sum) / 2.0
     }
@@ -65,14 +70,24 @@ object Geo {
     }
 
     fun mercX(lng: Double) = R * Math.toRadians(lng)
-    fun mercY(lat: Double) = R * ln(tan(PI / 4 + Math.toRadians(lat) / 2))
+    fun mercY(lat: Double) = R * ln(tan(PI / 4 + Math.toRadians(lat.coerceIn(-85.05112878, 85.05112878)) / 2))
 
     /** Extent of [poly] (in meters) along a unit direction given by compass [bearingDeg]. */
     fun extentAlong(poly: List<LatLng>, origin: LatLng, bearingDeg: Double): Double {
+        if (poly.isEmpty()) return 0.0
         val b = Math.toRadians(bearingDeg)
         val ux = sin(b); val uy = cos(b)
-        val proj = poly.map { val (e, n) = enu(origin, it); e * ux + n * uy }
-        return (proj.maxOrNull() ?: 0.0) - (proj.minOrNull() ?: 0.0)
+        val cosLat = cos(Math.toRadians(origin.lat))
+        val rad = Math.PI / 180.0
+        var minP = Double.POSITIVE_INFINITY; var maxP = Double.NEGATIVE_INFINITY
+        for (p in poly) {
+            val e = (p.lng - origin.lng) * rad * R * cosLat
+            val n = (p.lat - origin.lat) * rad * R
+            val v = e * ux + n * uy
+            if (v < minP) minP = v
+            if (v > maxP) maxP = v
+        }
+        return maxP - minP
     }
 
     fun pointInPolygon(p: LatLng, poly: List<LatLng>): Boolean {
@@ -89,6 +104,7 @@ object Geo {
 
     /** Closest point on a polyline to [p]. */
     fun closestOnPolyline(p: LatLng, line: List<LatLng>): LatLng? {
+        if (line.size == 1) return line[0]
         var best: LatLng? = null; var bestD = Double.MAX_VALUE
         for ((a, b) in line.zipWithNext()) {
             val (ax, ay) = enu(p, a); val (bx, by) = enu(p, b)

@@ -25,3 +25,13 @@ test("rate-limit identity uses the proxy-appended address, not client-sent ones"
   assert.equal(caller("1.1.1.1, 2.2.2.2, 203.0.113.9", undefined, "app"), "app|203.0.113.9");
   assert.equal(caller(undefined, "10.0.0.1", "app"), "app|10.0.0.1");
 });
+
+test("rate limiter bounds tracked keys even under unique-key floods", () => {
+  const r = new RateLimiter(2, 60_000, 3);
+  assert.equal(r.take("k1", 0), true);
+  assert.equal(r.take("k2", 0), true);
+  assert.equal(r.take("k3", 0), true);
+  assert.equal(r.take("k4", 0), true); // evicts oldest (k1) rather than growing past maxKeys
+  assert.equal(r.take("k4", 0), true);
+  assert.equal(r.take("k4", 0), false);
+});

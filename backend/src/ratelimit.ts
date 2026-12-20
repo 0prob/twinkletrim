@@ -6,12 +6,22 @@ export class RateLimiter {
   private hits = new Map<string, { n: number; until: number }>();
   private max: number;
   private windowMs: number;
-  constructor(max: number, windowMs: number) { this.max = max; this.windowMs = windowMs; }
+  private maxKeys: number;
+  constructor(max: number, windowMs: number, maxKeys = 50_000) {
+    this.max = Math.max(0, max);
+    this.windowMs = windowMs;
+    this.maxKeys = maxKeys;
+  }
 
   take(key: string, now = Date.now()): boolean {
+    if (this.max === 0) return false;
     const h = this.hits.get(key);
     if (!h || h.until <= now) {
-      if (this.hits.size > 50_000) this.sweep(now);
+      if (this.hits.size >= this.maxKeys) {
+        this.sweep(now);
+        while (this.hits.size >= this.maxKeys) this.hits.delete(this.hits.keys().next().value!);
+      }
+      this.hits.delete(key);
       this.hits.set(key, { n: 1, until: now + this.windowMs });
       return true;
     }

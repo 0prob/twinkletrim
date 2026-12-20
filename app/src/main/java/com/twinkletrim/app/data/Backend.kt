@@ -29,8 +29,8 @@ class Backend(private val context: Context, private val base: String) {
         if (runCatching { FirebaseApp.getApps(context).isEmpty() }.getOrDefault(true)) return null
         return suspendCancellableCoroutine { k ->
             FirebaseAppCheck.getInstance().limitedUseAppCheckToken
-                .addOnSuccessListener { k.resume(it.token) }
-                .addOnFailureListener { k.resume(null) }
+                .addOnSuccessListener { if (k.isActive) k.resume(it.token) }
+                .addOnFailureListener { if (k.isActive) k.resume(null) }
         }
     }
 

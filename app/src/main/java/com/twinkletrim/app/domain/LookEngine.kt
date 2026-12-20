@@ -33,7 +33,7 @@ object LookEngine {
     /** Bill of materials for [look] on a house measured as [m]; [item] looks items up by id. */
     fun estimate(item: (String) -> com.twinkletrim.app.data.DecorItem?, look: DecorLook, m: Measured): Estimate {
         val lines = mutableListOf<BomLine>()
-        for (layer in look.layers) {
+        for ((idx, layer) in look.layers.withIndex()) {
             val item = item(layer.itemId) ?: continue
             val prim = item.render.primitive
             val linear = item.coverageFt > 0.0
@@ -73,12 +73,14 @@ object LookEngine {
                 else -> 0
             }
             if (qty <= 0) continue
+            val surf = layer.surface.lowercase()
             val existing = lines.indexOfFirst { it.item.id == item.id }
             if (existing >= 0) {
                 val e = lines[existing]; val q = e.quantity + qty
+                val mergedSurf = if (surf in e.surface.split(", ")) e.surface else e.surface + ", " + surf
                 lines[existing] = e.copy(quantity = q, cost = q * item.priceUsd,
-                    lengthFt = ((e.lengthFt ?: 0.0) + (lengthFt ?: 0.0)).takeIf { it > 0 }, surface = e.surface + ", " + layer.surface.lowercase())
-            } else lines += BomLine(item, qty, lengthFt, qty * item.priceUsd, layer.surface.lowercase())
+                    lengthFt = ((e.lengthFt ?: 0.0) + (lengthFt ?: 0.0)).takeIf { it > 0 }, surface = mergedSurf, layers = e.layers + idx)
+            } else lines += BomLine(item, qty, lengthFt, qty * item.priceUsd, surf, listOf(idx))
         }
         val litZones = lines.count { it.item.watts > 0.0 && it.item.category != "ACCESSORY" }
         item("ext_cord")?.let { cord ->

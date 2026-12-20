@@ -61,8 +61,12 @@ object Http {
             override fun onFailure(call: Call, e: IOException) { if (cont.isActive) cont.resumeWithException(e) }
             override fun onResponse(call: Call, response: Response) {
                 response.use { r ->
+                    if (!cont.isActive) return
                     if (!r.isSuccessful) cont.resumeWithException(IOException("HTTP ${r.code} from ${req.url.host}"))
-                    else runCatching { r.body.bytes() }.fold({ cont.resume(it) }, { cont.resumeWithException(it) })
+                    else runCatching { r.body.bytes() }.fold(
+                        { if (cont.isActive) cont.resume(it) },
+                        { if (cont.isActive) cont.resumeWithException(it) },
+                    )
                 }
             }
         })
@@ -86,7 +90,7 @@ object Http {
         cont.invokeOnCancellation { call.cancel() }
         call.enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) { if (cont.isActive) cont.resumeWithException(e) }
-            override fun onResponse(call: Call, response: Response) { response.use { cont.resume(it.request.url.toString()) } }
+            override fun onResponse(call: Call, response: Response) { response.use { if (cont.isActive) cont.resume(it.request.url.toString()) } }
         })
     }
 
@@ -102,7 +106,13 @@ object Http {
             c.enqueue(object : Callback {
                 override fun onFailure(call: Call, e: IOException) { if (cont.isActive) cont.resumeWithException(e) }
                 override fun onResponse(call: Call, response: Response) {
-                    response.use { r -> runCatching { r.code to r.body.string() }.fold({ cont.resume(it) }, { cont.resumeWithException(it) }) }
+                    response.use { r ->
+                        if (!cont.isActive) return
+                        runCatching { r.code to r.body.string() }.fold(
+                            { if (cont.isActive) cont.resume(it) },
+                            { if (cont.isActive) cont.resumeWithException(it) },
+                        )
+                    }
                 }
             })
         }
@@ -321,7 +331,15 @@ object Overpass {
         return withTimeoutOrNull(12_000) {
             coroutineScope {
                 val winner = CompletableDeferred<JsonElement?>()
-                val jobs = endpoints.map { ep -> launch { runCatching { Http.postForm(ep, mapOf("data" to q)) }.onSuccess { winner.complete(it) } } }
+                val jobs = endpoints.map { ep ->
+                    launch {
+                        runCatching { Http.postForm(ep, mapOf("data" to q)) }.onSuccess { el ->
+                            val remark = el.obj?.str("remark")
+                            val serverErr = remark != null && (remark.contains("error", true) || remark.contains("timed out", true))
+                            if (!serverErr) winner.complete(el)
+                        }
+                    }
+                }
                 launch { jobs.forEach { it.join() }; winner.complete(null) }
                 val r = winner.await(); jobs.forEach { it.cancel() }
                 r?.let { parse(it, p, houseNumber, streetHint) }
@@ -540,8 +558,10 @@ object StreetView {
     suspend fun image(pano: StreetPano, heading: Double, fov: Double, pitch: Double, key: String): Bitmap? {
         val url = "https://maps.googleapis.com/maps/api/streetview".toHttpUrl().newBuilder()
             .addQueryParameter("size", "640x480").addQueryParameter("pano", pano.panoId)
-            .addQueryParameter("heading", "%.1f".format(heading)).addQueryParameter("fov", "%.0f".format(fov))
-            .addQueryParameter("pitch", "%.1f".format(pitch)).addQueryParameter("return_error_code", "true")
+            .addQueryParameter("heading", String.format(java.util.Locale.US, "%.1f", heading))
+            .addQueryParameter("fov", String.format(java.util.Locale.US, "%.0f", fov))
+            .addQueryParameter("pitch", String.format(java.util.Locale.US, "%.1f", pitch))
+            .addQueryParameter("return_error_code", "true")
             .addQueryParameter("key", key).build().toString()
         return Http.getBitmap(url)
     }

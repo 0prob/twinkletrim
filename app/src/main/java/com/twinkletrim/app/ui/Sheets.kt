@@ -1,10 +1,5 @@
 package com.twinkletrim.app.ui
 
-import androidx.compose.foundation.gestures.detectTransformGestures
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.gestures.detectTapGestures
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.Canvas
@@ -28,17 +23,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,14 +45,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.twinkletrim.app.data.BomLine
 import com.twinkletrim.app.data.Affiliate
 import com.twinkletrim.app.data.Attribution
+import com.twinkletrim.app.data.BomLine
 import com.twinkletrim.app.data.Metrics
 
 private val SheetBg = Brand.Sheet
@@ -77,7 +66,11 @@ fun PlanSheet(vm: MainViewModel, onDismiss: () -> Unit) {
     var shoppingItem by remember { mutableStateOf<BomLine?>(null) }
     var swapping by remember { mutableStateOf<Int?>(null) }
     var guideOpen by remember { mutableStateOf(false) }
-    val power = com.twinkletrim.app.domain.PowerPlan.of(est, vm.holiday)
+    val power = remember(est, vm.holiday) { com.twinkletrim.app.domain.PowerPlan.of(est, vm.holiday) }
+    val mixable = remember(vm.look.look.id, vm.holiday.id) {
+        vm.look.look.layers.withIndex().filter { (i, ly) -> ly.surface != "NONE" && vm.repo.item(ly.itemId)?.category != "ACCESSORY" && vm.alternatives(i).size > 1 }
+    }
+    val guideSteps = remember(est, power) { com.twinkletrim.app.domain.InstallGuide.steps(est, power).withIndex().toList() }
     swapping?.let { i ->
         val cur = vm.effectiveLook.layers.getOrNull(i)?.itemId
         AlertDialog(
@@ -159,7 +152,6 @@ fun PlanSheet(vm: MainViewModel, onDismiss: () -> Unit) {
                 }
             }
             // Mix my own look: swap any layer for another item that hangs the same way.
-            val mixable = vm.look.look.layers.withIndex().filter { (i, ly) -> ly.surface != "NONE" && vm.repo.item(ly.itemId)?.category != "ACCESSORY" && vm.alternatives(i).size > 1 }
             if (mixable.isNotEmpty()) item {
                 Text("Mix it", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, letterSpacing = 1.sp)
                 Spacer(Modifier.height(6.dp))
@@ -181,7 +173,7 @@ fun PlanSheet(vm: MainViewModel, onDismiss: () -> Unit) {
                     Text(if (guideOpen) "–" else "+", color = Gold, fontSize = 18.sp)
                 }
             }
-            if (guideOpen) items(com.twinkletrim.app.domain.InstallGuide.steps(est, power).withIndex().toList()) { (n, st) ->
+            if (guideOpen) items(guideSteps) { (n, st) ->
                 Row {
                     Text("${n + 1}", color = Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(24.dp))
                     Column {

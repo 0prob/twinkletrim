@@ -62,7 +62,18 @@ class GeminiFacadeAnalyzer(private val key: String, private val settings: Settin
             if (System.currentTimeMillis() - start > 100_000) break
             val win = coroutineScope {
                 val done = Channel<Pair<String, FacadeAnalysis>?>(wave.size)
-                val jobs = wave.map { m -> launch { done.send(attempt(m)?.let { m to it }) } }
+                val jobs = wave.map { m ->
+                    launch {
+                        val res = try {
+                            attempt(m)?.let { m to it }
+                        } catch (e: kotlinx.coroutines.CancellationException) {
+                            throw e
+                        } catch (_: Throwable) {
+                            null
+                        }
+                        done.trySend(res)
+                    }
+                }
                 var r: Pair<String, FacadeAnalysis>? = null
                 repeat(wave.size) { if (r == null) r = done.receive() }
                 jobs.forEach { it.cancel() }; r
@@ -72,9 +83,11 @@ class GeminiFacadeAnalyzer(private val key: String, private val settings: Settin
         error(lastErr)
     }
 
+    private val schemaJson: JsonElement by lazy { toJson(FacadeSpec.SCHEMA) }
+
     private fun request(img: String, context: String, strict: Boolean): JsonObject {
         val prompt = FacadeSpec.prompt(context) +
-            if (strict) "" else "\nReturn one JSON object that matches this JSON Schema exactly:\n" + toJson(FacadeSpec.SCHEMA)
+            if (strict) "" else "\nReturn one JSON object that matches this JSON Schema exactly:\n" + schemaJson
         return obj(
             "systemInstruction" to obj("parts" to arr(obj("text" to JsonPrimitive(FacadeSpec.SYSTEM)))),
             "contents" to arr(obj("role" to JsonPrimitive("user"), "parts" to arr(
@@ -84,7 +97,7 @@ class GeminiFacadeAnalyzer(private val key: String, private val settings: Settin
             "generationConfig" to JsonObject(buildMap {
                 put("responseMimeType", JsonPrimitive("application/json"))
                 put("temperature", JsonPrimitive(0.2))
-                if (strict) put("responseJsonSchema", toJson(FacadeSpec.SCHEMA))
+                if (strict) put("responseJsonSchema", schemaJson)
             }),
         )
     }

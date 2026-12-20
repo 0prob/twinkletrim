@@ -33,10 +33,10 @@ object SeasonReminder {
     private const val HOUR = 10
 
     /** Arm the alarm for the next season to open, or clear it when there's no house to remind about. */
-    fun schedule(ctx: Context) {
+    fun schedule(ctx: Context, holidays: List<HolidaySpec>? = null) {
         val am = ctx.getSystemService(AlarmManager::class.java) ?: return
         val house = Settings(ctx).recent.firstOrNull()
-        val next = Holidays.nextStart(LocalDate.now(), CatalogRepository(ctx).catalog().holidays)
+        val next = Holidays.nextStart(LocalDate.now(), holidays ?: CatalogRepository(ctx).catalog().holidays)
         if (house == null || next == null) { am.cancel(alarm(ctx, null)); return }
         val (spec, day) = next
         val at = day.atTime(HOUR, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
